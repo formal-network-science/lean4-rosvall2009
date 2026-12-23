@@ -66,15 +66,21 @@ def excess (t : ℕ) : List Node → ℕ → ℕ
   | u :: us, s => excess t us (s + (u.y - t * u.d))
   | [], s => s
 
+/-- `a ^ m ≤ b ^ n`. With `b = 2` and `m = 1024` this is `1024 log₂ a ≤ n`. -/
+def powLe (a m b n : ℕ) : Bool := Nat.ble (a ^ m) (b ^ n)
+
+theorem le_of_powLe {a m b n : ℕ} (h : powLe a m b n = true) : a ^ m ≤ b ^ n :=
+  Nat.le_of_ble_eq_true h
+
 /-- The bound at the exit rate `k`, whose logarithm is at most `g`, with the slope `C` for the index
 codebook and the slope `t` for the module codebook. -/
 def ok (C t m r k g : ℕ) : Bool :=
-  Nat.ble (k ^ 1024) (2 ^ g) && Nat.ble (2 * k * g + m) ((C + t) * k + r)
+  powLe k 1024 2 g && Nat.ble (2 * k * g + m) ((C + t) * k + r)
 
 /-- The bound for all sets of a branch, by the tangent at `T`. It is checked at the least and at the
 greatest exit rate, and is concave between them. -/
 def leaf (C T t g g' : ℕ) (us : List Node) (a b : List ℕ) (k P y : ℕ) : Bool :=
-  Nat.blt 0 T && Nat.ble (2 ^ (t - 1477)) (T ^ 1024) &&
+  Nat.blt 0 T && powLe 2 (t - 1477) T 1024 &&
     ok C t (excess t us (y + 1478 * T)) (t * P) (lo a b k) g &&
     ok C t (excess t us (y + 1478 * T)) (t * P) (hi a b k + rest us) g'
 

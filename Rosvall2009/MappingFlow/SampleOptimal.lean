@@ -60,10 +60,10 @@ def logDegree : Fin 25 → ℕ :=
   ![3072, 4096, 4000, 3401, 4425, 1024, 4349, 3542, 3072, 4096, 3542, 2647, 4185, 3246, 3401, 2874,
     4632, 2048, 3401, 3072, 3789, 3898, 3401, 3671, 2874]
 
-theorem logDegree_le : ∀ α, Nat.ble (2 ^ logDegree α) (sampleDegree α ^ 1024) = true := by
+theorem logDegree_le : ∀ α, powLe 2 (logDegree α) (sampleDegree α) 1024 = true := by
   decide +kernel
 
-theorem le_logDegree : ∀ α, Nat.ble (sampleDegree α ^ 1024) (2 ^ (logDegree α + 1)) = true := by
+theorem le_logDegree : ∀ α, powLe (sampleDegree α) 1024 2 (logDegree α + 1) = true := by
   decide +kernel
 
 /-- The rates of the names of the four module codebooks, in increasing order. -/
@@ -83,8 +83,8 @@ theorem mergeCost_names : ∀ k, External.Huffman1952.mergeCost 10 (names k) = h
   decide +kernel
 
 /-- The shares of the four modules are bounded by the bits of Huffman's codes. -/
-theorem share_modules : ∀ k, Nat.ble (cut sampleWeight (module sampleModules k) ^ 1024)
-      (2 ^ ![1624, 3247, 2378, 1624] k) = true ∧
+theorem share_modules : ∀ k, powLe (cut sampleWeight (module sampleModules k)) 1024 2
+      (![1624, 3247, 2378, 1624] k) = true ∧
     ∑ α ∈ module sampleModules k, share α +
         cut sampleWeight (module sampleModules k) * ![1624, 3247, 2378, 1624] k ≤
       5902 * cut sampleWeight (module sampleModules k) + 1024 * huffmanBits k +
@@ -180,7 +180,7 @@ theorem part_le_bits (c : Fin 25 → ι) (i : ι) {w : ModuleName c i → List B
         (by rw [h, names_eq])) 10
     rw [mergeCost_names] at huffman
     obtain ⟨h₁, h₂⟩ := share_modules k
-    have e₁ := mul_le_mul_of_nonneg_left (mul_logb_le_of_ble (cut_pos k) h₁)
+    have e₁ := mul_le_mul_of_nonneg_left (mul_logb_le_of_powLe (cut_pos k) h₁)
       (Nat.cast_nonneg (α := ℝ) (cut sampleWeight (module sampleModules k)))
     have e₂ := mul_le_mul_of_nonneg_right slope_ge
       (Nat.cast_nonneg (α := ℝ) (cut sampleWeight (module sampleModules k)))
@@ -188,7 +188,7 @@ theorem part_le_bits (c : Fin 25 → ι) (i : ι) {w : ModuleName c i → List B
         1024 * ∑ α ∈ module sampleModules k, (sampleDegree α : ℝ) * logb 2 (sampleDegree α) := by
       rw [Nat.cast_sum, mul_sum]
       refine sum_le_sum fun α _ => ?_
-      have := mul_le_mul_of_nonneg_left (le_mul_logb_of_ble (logDegree_le α))
+      have := mul_le_mul_of_nonneg_left (le_mul_logb_of_powLe (logDegree_le α))
         (Nat.cast_nonneg (α := ℝ) (sampleDegree α))
       push_cast
       linarith
@@ -229,7 +229,7 @@ theorem figure2_optimal {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampl
       (∑ α, sampleDegree α * (logDegree α + 1) : ℕ) := by
     rw [Nat.cast_sum, mul_sum]
     refine sum_le_sum fun α _ => ?_
-    have := mul_le_mul_of_nonneg_left (mul_logb_le_of_ble (sampleDegree_pos α) (le_logDegree α))
+    have := mul_le_mul_of_nonneg_left (mul_logb_le_of_powLe (sampleDegree_pos α) (le_logDegree α))
       (Nat.cast_nonneg (α := ℝ) (sampleDegree α))
     push_cast at this ⊢
     linarith

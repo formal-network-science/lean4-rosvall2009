@@ -24,16 +24,20 @@ open Real
 theorem logb_two_pow (g : ℕ) : logb 2 ((2 : ℝ) ^ g) = g := by
   rw [logb_pow, logb_self_eq_one one_lt_two, mul_one]
 
-theorem mul_logb_le_of_ble {k g : ℕ} (hk : 0 < k) (h : Nat.ble (k ^ 1024) (2 ^ g) = true) :
+theorem cast_le_of_powLe {a m b n : ℕ} (h : powLe a m b n = true) : (a : ℝ) ^ m ≤ (b : ℝ) ^ n := by
+  have := (Nat.cast_le (α := ℝ)).2 (le_of_powLe h)
+  rwa [Nat.cast_pow, Nat.cast_pow] at this
+
+theorem mul_logb_le_of_powLe {k g : ℕ} (hk : 0 < k) (h : powLe k 1024 2 g = true) :
     1024 * logb 2 k ≤ g := by
-  have h2 : (k : ℝ) ^ 1024 ≤ (2 : ℝ) ^ g := by exact_mod_cast Nat.le_of_ble_eq_true h
+  have h2 : (k : ℝ) ^ 1024 ≤ (2 : ℝ) ^ g := cast_le_of_powLe h
   have h3 := logb_le_logb_of_le (b := 2) one_lt_two (by positivity) h2
   rw [logb_two_pow, logb_pow] at h3
   exact h3
 
-theorem le_mul_logb_of_ble {T g : ℕ} (h : Nat.ble (2 ^ g) (T ^ 1024) = true) :
+theorem le_mul_logb_of_powLe {T g : ℕ} (h : powLe 2 g T 1024 = true) :
     g ≤ 1024 * logb 2 T := by
-  have h2 : (2 : ℝ) ^ g ≤ (T : ℝ) ^ 1024 := by exact_mod_cast Nat.le_of_ble_eq_true h
+  have h2 : (2 : ℝ) ^ g ≤ (T : ℝ) ^ 1024 := cast_le_of_powLe h
   have h3 := logb_le_logb_of_le (b := 2) one_lt_two (by positivity) h2
   rw [logb_two_pow, logb_pow] at h3
   exact h3
@@ -49,16 +53,16 @@ theorem div_log_two_lt : 1024 / log 2 < (1478 : ℝ) := by
   linarith
 
 /-- A slope that passes the check is at most the slope of `x log x` at `T`. -/
-theorem slope_le {T t : ℕ} (h : Nat.ble (2 ^ (t - 1477)) (T ^ 1024) = true) :
+theorem slope_le {T t : ℕ} (h : powLe 2 (t - 1477) T 1024 = true) :
     (t : ℝ) ≤ 1024 * (logb 2 T + 1 / log 2) := by
-  have h1 := le_mul_logb_of_ble h
+  have h1 := le_mul_logb_of_powLe h
   have h2 := lt_div_log_two
   have h3 : (t : ℝ) ≤ (t - 1477 : ℕ) + 1477 := by exact_mod_cast (by omega : t ≤ t - 1477 + 1477)
   rw [mul_add, mul_one_div]
   linarith
 
 /-- The tangent of `x log x` at `T`. -/
-theorem tangent_le {T t : ℕ} (hT : 0 < T) (h : Nat.ble (2 ^ (t - 1477)) (T ^ 1024) = true) {x : ℝ}
+theorem tangent_le {T t : ℕ} (hT : 0 < T) (h : powLe 2 (t - 1477) T 1024 = true) {x : ℝ}
     (hx : 0 ≤ x) : (t : ℝ) * x - 1478 * T ≤ 1024 * (x * logb 2 x) := by
   have hT' : (0 : ℝ) < T := by exact_mod_cast hT
   have h1 := mul_logb_add_le_mul_logb_self hx hT'
@@ -70,7 +74,6 @@ theorem tangent_le {T t : ℕ} (hT : 0 < T) (h : Nat.ble (2 ^ (t - 1477)) (T ^ 1
 
 /-! ### One inequality for all sets of a branch -/
 
-set_option exponentiation.threshold 2000 in
 theorem ok_sound {C t m r k g : ℕ} (h : ok C t m r k g = true) :
     2048 * ((k : ℝ) * logb 2 k) + m ≤ (C + t) * k + r := by
   rw [ok, Bool.and_eq_true] at h
@@ -78,11 +81,10 @@ theorem ok_sound {C t m r k g : ℕ} (h : ok C t m r k g = true) :
   have h2 : (2 * k * g + m : ℝ) ≤ (C + t) * k + r := by exact_mod_cast Nat.le_of_ble_eq_true h1
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simpa using h2
-  · have h3 := mul_le_mul_of_nonneg_left (mul_logb_le_of_ble hk hg)
+  · have h3 := mul_le_mul_of_nonneg_left (mul_logb_le_of_powLe hk hg)
       (show (0 : ℝ) ≤ 2 * k by positivity)
     linarith
 
-set_option exponentiation.threshold 2000 in
 /-- The checked bound at two exit rates holds between them. -/
 theorem ok_between {C t m r k₁ k₂ k g₁ g₂ : ℕ} (h₁ : ok C t m r k₁ g₁ = true)
     (h₂ : ok C t m r k₂ g₂ = true) (hk₁ : k₁ ≤ k) (hk₂ : k ≤ k₂) :
@@ -205,7 +207,6 @@ theorem pick_le_excess (t : ℕ) (l : List V) (n : ℕ) :
 def Bound (C k P Y : ℕ) : Prop :=
   (Y : ℝ) ≤ C * k - 2048 * (k * logb 2 k) + 1024 * ((k + P : ℝ) * logb 2 (k + P))
 
-set_option exponentiation.threshold 2000 in
 theorem leaf_sound {C T t g g' : ℕ} {l : List V} {a b : V → ℕ} {k P Y : ℕ}
     (h : leaf C T t g g' (nodes id d y f l) (l.map a) (l.map b) k P Y = true) :
     Bound C (out f s l a b k) (P + pick s d l) (Y + pick s y l) := by

@@ -191,49 +191,61 @@ theorem le_mapEquation_of_bound [DecidableEq V] {C : ℕ} {Y : V → ℕ} {Q : �
 
 /-! ### The search covers all sets -/
 
+section List
+
+variable [DecidableEq V] {l : List V} (nodup : l.Nodup) (all : ∀ v, v ∈ l) (S : Finset V)
+include nodup all
+
+theorem sum_list (g : V → ℕ) : (l.map g).sum = ∑ α, g α := by
+  rw [← List.sum_toFinset _ nodup]
+  exact sum_congr (by ext v; simp [all]) fun _ _ => rfl
+
+theorem pick_eq_sum (g : V → ℕ) : pick (fun v => decide (v ∈ S)) g l = ∑ α ∈ S, g α := by
+  rw [pick, sum_list nodup all, ← sum_filter_add_sum_filter_not univ (· ∈ S)]
+  rw [sum_eq_zero (s := {x | x ∉ S}) fun α hα => by simp [(mem_filter.1 hα).2], add_zero]
+  exact sum_congr (by ext; simp) fun α hα => by simp [hα]
+
+theorem out_eq_cut :
+    out f (fun v => decide (v ∈ S)) l (fun _ => 0) (fun _ => 0) 0 = cut f S := by
+  have h0 : (l.map fun u => bif decide (u ∈ S) then 0 else 0).sum = 0 :=
+    List.sum_eq_zero fun x hx => by
+      obtain ⟨u, -, rfl⟩ := List.mem_map.1 hx
+      cases decide (u ∈ S) <;> rfl
+  rw [out, h0, inner, cut, ← pick_eq_sum nodup all, pick, zero_add, zero_add]
+  refine congrArg List.sum (List.map_congr_left fun u _ => ?_)
+  rw [sum_list nodup all]
+  cases hu : decide (u ∈ S)
+  · simp
+  · rw [← sum_filter_add_sum_filter_not univ (· ∈ S),
+      sum_eq_zero fun α hα => by simp [(mem_filter.1 hα).2], zero_add]
+    exact sum_congr (by ext; simp) fun α hα => by simp [mem_compl.1 hα]
+
+end List
+
 /-- The checked bound for every set of nodes that is not an exception. -/
 theorem bound_of_check [DecidableEq V] {C : ℕ} {exc : List (List ℕ)} {cert : Cert} {id : V → ℕ}
     (inj : Function.Injective id) {l : List V} (nodup : l.Nodup) (all : ∀ v, v ∈ l) {Y : V → ℕ}
     (h : check C exc cert (nodes id d Y f l) (l.map fun _ => 0) (l.map fun _ => 0) 0 0 0 [] = true)
     (S : Finset V) : (∃ m ∈ exc, ∀ v, v ∈ S ↔ id v ∈ m) ∨
       Bound C (cut f S) (∑ α ∈ S, d α) (∑ α ∈ S, Y α) := by
-  set s : V → Bool := fun v => decide (v ∈ S) with hs
-  have sum_list (g : V → ℕ) : (l.map g).sum = ∑ α, g α := by
-    rw [← List.sum_toFinset _ nodup]
-    exact sum_congr (by ext v; simp [all]) fun _ _ => rfl
-  have hpick (g : V → ℕ) : pick s g l = ∑ α ∈ S, g α := by
-    rw [pick, sum_list, ← sum_filter_add_sum_filter_not univ (· ∈ S)]
-    rw [sum_eq_zero (s := {x | x ∉ S}) fun α hα => by simp [hs, (mem_filter.1 hα).2], add_zero]
-    exact sum_congr (by ext; simp) fun α hα => by simp [hs, hα]
-  have hout : out f s l (fun _ => 0) (fun _ => 0) 0 = cut f S := by
-    have h0 : (l.map fun u => bif s u then 0 else 0).sum = 0 :=
-      List.sum_eq_zero fun x hx => by
-        obtain ⟨u, -, rfl⟩ := List.mem_map.1 hx
-        cases s u <;> rfl
-    rw [out, h0, inner, cut, ← hpick, pick, zero_add, zero_add]
-    refine congrArg List.sum (List.map_congr_left fun u _ => ?_)
-    rw [sum_list]
-    cases hu : s u
-    · simp
-    · rw [← sum_filter_add_sum_filter_not univ (· ∈ S),
-        sum_eq_zero fun α hα => by simp [hs, (mem_filter.1 hα).2], zero_add]
-      exact sum_congr (by ext; simp) fun α hα => by simp [hs, mem_compl.1 hα]
   have hnames : ∀ (l : List V) (m : List ℕ) (n : ℕ),
-      n ∈ names s id l m ↔ n ∈ m ∨ ∃ v ∈ l, v ∈ S ∧ id v = n := by
+      n ∈ names (fun v => decide (v ∈ S)) id l m ↔ n ∈ m ∨ ∃ v ∈ l, v ∈ S ∧ id v = n := by
     intro l
     induction l with
     | nil => simp [names]
     | cons u l ih =>
       intro m n
-      have e : names s id (u :: l) m = names s id l (bif s u then id u :: m else m) := rfl
+      have e : names (fun v => decide (v ∈ S)) id (u :: l) m =
+        names (fun v => decide (v ∈ S)) id l (bif decide (u ∈ S) then id u :: m else m) := rfl
       rw [e, ih]
-      by_cases hu : u ∈ S <;> simp [hs, hu, or_assoc, or_left_comm, eq_comm]
-  rcases check_sound f s id d Y cert h with h | h
+      by_cases hu : u ∈ S <;> simp [hu, or_assoc, or_left_comm, eq_comm]
+  rcases check_sound f (fun v => decide (v ∈ S)) id d Y cert h with h | h
   · refine .inl ⟨_, h, fun v => ?_⟩
     rw [hnames]
     simp only [List.not_mem_nil, false_or]
     exact ⟨fun hv => ⟨v, all v, hv, rfl⟩, fun ⟨u, _, hu, e⟩ => inj e ▸ hu⟩
-  · rw [hout, hpick, hpick, zero_add, zero_add] at h
+  · rw [out_eq_cut f nodup all, pick_eq_sum nodup all, pick_eq_sum nodup all, zero_add,
+      zero_add] at h
     exact .inr h
 
 /-- An exception of the search, as a set of nodes. -/
@@ -248,12 +260,12 @@ theorem eq_excSet {n : ℕ} {S : Finset (Fin n)} {m : List ℕ} (h : ∀ v, v �
 /-- `modulePart (slope Q) k P` is at most `Y / 1024`, with the bounds `a`, `b`, `c` of the
 logarithms of `Q`, `k` and `k + P`. -/
 def upper (Q k P Y a b c : ℕ) : Bool :=
-  Nat.ble (Q ^ 1024) (2 ^ a) && Nat.ble (2 ^ b) (k ^ 1024) && Nat.ble ((k + P) ^ 1024) (2 ^ c) &&
+  powLe Q 1024 2 a && powLe 2 b k 1024 && powLe (k + P) 1024 2 c &&
     Nat.ble ((a + 1478) * k + (k + P) * c) (Y + 2 * k * b)
 
-theorem slope_le_of_ble {Q a : ℕ} (hQ : 0 < Q) (h : Nat.ble (Q ^ 1024) (2 ^ a) = true) :
+theorem slope_le_of_powLe {Q a : ℕ} (hQ : 0 < Q) (h : powLe Q 1024 2 a = true) :
     1024 * slope Q ≤ (a + 1478 : ℕ) := by
-  have h1 := mul_logb_le_of_ble hQ h
+  have h1 := mul_logb_le_of_powLe hQ h
   have h2 := div_log_two_lt
   rw [slope, mul_add, mul_one_div]
   push_cast
@@ -263,9 +275,9 @@ theorem modulePart_le_of_upper {Q k P Y a b c : ℕ} (hQ : 0 < Q) (hkP : 0 < k +
     (h : upper Q k P Y a b c = true) : modulePart (slope Q) k P ≤ (Y : ℝ) / 1024 := by
   rw [upper, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨⟨ha, hb⟩, hc⟩, h⟩ := h
-  have e₁ := mul_le_mul_of_nonneg_right (slope_le_of_ble hQ ha) (Nat.cast_nonneg (α := ℝ) k)
-  have e₂ := mul_le_mul_of_nonneg_left (le_mul_logb_of_ble hb) (Nat.cast_nonneg (α := ℝ) k)
-  have e₃ := mul_le_mul_of_nonneg_left (mul_logb_le_of_ble hkP hc)
+  have e₁ := mul_le_mul_of_nonneg_right (slope_le_of_powLe hQ ha) (Nat.cast_nonneg (α := ℝ) k)
+  have e₂ := mul_le_mul_of_nonneg_left (le_mul_logb_of_powLe hb) (Nat.cast_nonneg (α := ℝ) k)
+  have e₃ := mul_le_mul_of_nonneg_left (mul_logb_le_of_powLe hkP hc)
     (Nat.cast_nonneg (α := ℝ) (k + P))
   have e₄ : ((a + 1478 : ℕ) * k + (k + P : ℕ) * c : ℝ) ≤ Y + 2 * k * b := by
     exact_mod_cast Nat.le_of_ble_eq_true h
