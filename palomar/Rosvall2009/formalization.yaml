@@ -158,7 +158,9 @@ fidelity:
   divergences: >-
     Statements: the false claims and the added conditions listed under the scope; and the claim
     that any partition of the network of Fig. 3(c) into several modules has a high flow between them,
-    which has no precise meaning of "high", is stated for the four modules of the figure. Readings: a
+    which has no precise meaning of "high", is stated for the four modules of the figure; the claim that the
+    length for the transitions between modules increases with the number of modules, made for the partitions
+    that Fig. 2 plots, is stated for the division of modules, on every network. Readings: a
     partition is a labelling of the nodes by a finite type, and empty modules contribute nothing; the
     weights of the links of Fig. 1, which the text does not give, are read from the widths in the drawing,
     and give every printed value; printed values are rounded; the search algorithm is a relation that
@@ -166,9 +168,10 @@ fidelity:
     for every division of the modules. Proofs: the paper argues in running text, and where it gives an
     argument the proof follows it, with these differences. The claim on shorter codewords within modules
     uses the rate of use of the module codebook, since the paper's argument leaves out the exit codeword.
-    Eq. (5) is proved for the relative weights, whether or not they are the visit frequencies. The paper
-    gives no argument for the optimality of the partitions in Figs. 2 and 3; it is proved by a branch and
-    bound search whose certificate the kernel checks. See docs/Rosvall2009/REPORT.md, Sections 3 to 7.
+    Eq. (5) is proved for the relative weights, whether or not they are the visit frequencies. For
+    the optimality of the partitions the paper gives no argument in Fig. 2, and an informal reason in Fig. 3.
+    For the map equation it is proved by a branch and bound search whose certificate the kernel checks, and
+    for the modularity by a search with one linear inequality. See docs/Rosvall2009/REPORT.md, Sections 3 to 7.
 
 review:
   status: "agent-reviewed"
@@ -262,7 +265,7 @@ alignment:
     - source: "Fig. 2, the length for module transitions"
       lean: "Rosvall2009Challenge.index_term_mono"
       module: "Rosvall2009.Challenge"
-      status: "proved"
+      status: "proved, for the division of modules"
       note: "this length does not decrease when modules are divided"
     - source: "Fig. 2, the length within modules"
       lean: "Rosvall2009Challenge.figure2_module_length_lt"
@@ -352,7 +355,7 @@ alignment:
     - source: "Section 4, the flow between the modules"
       lean: "Rosvall2009Challenge.figure3_flow_between"
       module: "Rosvall2009.Challenge"
-      status: "proved"
+      status: "proved, for the four modules of the figure"
       note: "fewer than one step in four switches modules in (a), more than one in two in (c)"
     - source: "Section 4, the lower limit"
       lean: "Rosvall2009Challenge.entropyRate_le_codelength"

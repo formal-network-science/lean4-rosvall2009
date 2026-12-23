@@ -123,10 +123,11 @@ theorem figure2_one_module {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sa
     ∀ w : Fin 25 → List Bool, IsPrefixCode w → 1295 / 286 ≤ ∑ α, p α * (w α).length :=
   Rosvall2009.figure2_one_module hp
 
-/-- The Huffman code for one location need not be optimal for a list of locations at distant times,
-as the paper states: for two independent positions of the walker of Figs. 1 and 2, some prefix-free
-code for the pair takes less than twice the least mean length `1295 / 286` for one position. The
-code is optimal among those that give each location its own codeword (`figure2_one_module`). -/
+/-- The paper states that the Huffman code for one location is optimal for a list of locations at
+distant times. It is, among the codes that give each location its own codeword
+(`figure2_one_module`). A code for blocks of locations can be shorter: for two independent positions
+of the walker of Figs. 1 and 2, some prefix-free code for the pair takes less than twice the least
+mean length `1295 / 286` for one position. -/
 theorem exists_pair_code_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
     ∃ w : Fin 25 × Fin 25 → List Bool, IsPrefixCode w ∧
       ∑ a, p a.1 * p a.2 * (w a).length < 2 * (1295 / 286) := Rosvall2009.exists_pair_code_lt hp

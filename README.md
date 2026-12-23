@@ -44,7 +44,7 @@ with their definitions, among them [`mapEquation`](palomar/Rosvall2009/Challenge
 | Section 2 | [`describe_injective`](Rosvall2009/MappingFlow/Codes.lean#L39), [`tendsto_length_describe`](Rosvall2009/MappingFlow/LongWalk.lean#L127) | the two-level description of a walk can be decoded, and its length per step tends to the mean codeword length, weighted by the rates of use |
 | Fig. 1 | [`figure1`](Rosvall2009/MappingFlow/SampleCodes.lean#L28) | the walk of the figure takes `314` bits with one codebook and `243` bits with the four modules |
 | Fig. 2 | [`figure2_four_modules`](Rosvall2009/MappingFlow/SampleCodes.lean#L128), [`figure2_optimal`](Rosvall2009/MappingFlow/SampleOptimal.lean#L206) | the four modules take `3.09` bits per step, and no partition with any prefix-free codebooks takes less |
-| Section 3 | [`mapEquation_le_bitsPerStep`](Rosvall2009/MapEquation/LowerBound.lean#L88), [`exists_bitsPerStep_le`](Rosvall2009/MapEquation/LowerBound.lean#L104) | the map equation is a lower bound for all codebooks, reached up to one bit per codeword |
+| Section 3 | [`mapEquation_le_bitsPerStep`](Rosvall2009/MapEquation/LowerBound.lean#L88), [`exists_bitsPerStep_le`](Rosvall2009/MapEquation/LowerBound.lean#L104) | the map equation is a lower bound for all prefix-free codebooks, reached up to one bit per codeword |
 | Eqs. (4), (5) | [`equation4`](Rosvall2009/MapEquation/Expanded.lean#L75), [`equation5`](Rosvall2009/MapEquation/Undirected.lean#L98) | the expanded form, and the form for undirected networks |
 | Section 3.2 | [`surfer_isPrimitive`](Rosvall2009/MapEquation/Directed.lean#L79), [`powerStep_converges`](Rosvall2009/MapEquation/PowerIteration.lean#L61) | the random surfer has a unique steady state, and the power iteration converges to it |
 | Eqs. (6), (7) | [`equation6`](Rosvall2009/MapEquation/Directed.lean#L146), [`equation7`](Rosvall2009/MapEquation/Directed.lean#L160) | the exit probabilities with uniform and nonuniform teleportation |
@@ -59,7 +59,7 @@ with their definitions, among them [`mapEquation`](palomar/Rosvall2009/Challenge
 | | Finding |
 | --- | --- |
 | E3 | the length for the movements within modules does not always decrease with the number of modules; it rises in the curve of Fig. 2 |
-| E7 | a network where no movement along links is longer than one step can have its minimum at many modules: `48` separate links |
+| E7 | a network where no movement along links is longer than one step need not have its minimum at one single module: with `48` separate links, a module for each link is shorter |
 | E8 | for a list of distant locations of the walker, a code for pairs of nodes is shorter than the Huffman code for the nodes |
 | E5 | with the weights `0` at the nodes without outgoing links, Eq. (6) would give `2.93` bits in Fig. 3(c) instead of the printed `4.58`, and reverse its conclusion |
 | E1 | two codebooks printed in Fig. 1(c) are not prefix-free, and the message of the figure can be decoded in three ways |
@@ -73,8 +73,8 @@ proofs follow the arguments that the paper gives; the differences are in its Sec
 - `lake build` succeeds, with `sorry` only in the Challenge, whose statements the Solution proves. There
   is no axiom beyond Lean's [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound): [`scripts/Audit.lean`](scripts/Audit.lean) checks
   every declaration of the library and of the packages it uses.
-- The optimality of the partitions of Figs. 2 and 3 rests on certificates that Lean's kernel checks. The
-  script that generates them, [`certificates.py`](docs/Rosvall2009/numerics/certificates.py), is not
+- The optimality of the partitions of Figs. 2 and 3 for the map equation rests on certificates that Lean's
+  kernel checks. The script that generates them, [`certificates.py`](docs/Rosvall2009/numerics/certificates.py), is not
   trusted.
 - [`scripts/route_check.py`](scripts/route_check.py) compares the results that each proof uses with those that the paper's argument
   uses.
