@@ -1,5 +1,7 @@
 # Rosvall, Axelsson, Bergstrom 2009 (the map equation), in Lean
 
+[![CI](https://github.com/formal-network-science/lean4-rosvall2009/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-network-science/lean4-rosvall2009/actions/workflows/lean_action_ci.yml)
+
 A Lean 4 formalization of Martin Rosvall, Daniel Axelsson and Carl T. Bergstrom (2009), "The map
 equation", European Physical Journal Special Topics 178, 13-23,
 <https://doi.org/10.1140/epjst/e2010-01179-1> (arXiv:0906.1405). It belongs to the hub

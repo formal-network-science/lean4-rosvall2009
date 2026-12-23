@@ -1,0 +1,432 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Rosvall, Axelsson, Bergstrom 2009: the map equation"
+  description: >-
+    A Lean 4 formalization of Rosvall, Axelsson and Bergstrom, "The map equation" (Eur. Phys. J.
+    Special Topics 178, 13-23, 2009). The map equation measures a partition of a network into modules
+    by the least mean number of bits per step that describe a random walk on the network with one
+    codebook for each module and an index codebook for the modules.
+
+
+    Proved: the two-level description can be decoded, and its length per step converges almost surely;
+    the map equation is a lower bound for all prefix-free codebooks, by Shannon's source coding theorem,
+    and is approached within one bit per codeword; its expanded form and its forms for undirected and
+    directed networks, Eqs. (4) to (7); the unique steady state of the random surfer and the convergence
+    of the power iteration; the numbers of Figs. 1 to 3, with the optimality of their partitions among
+    all partitions, for the map equation and for the modularity; the entropy rate as a lower limit; the
+    modularity as a one-step measure; and, for the search algorithm of Section 5, that it stops, that
+    each level decreases the map equation or changes nothing, and that its two extensions can improve
+    its result.
+
+
+    Counterexamples are proved to claims that are false as printed: the length for the movements within
+    modules is not monotone in the number of modules; a network of sources and sinks need not have its
+    minimum at one single module, which is proved for walks with independent steps; and for a list of
+    distant locations a Huffman code for the nodes is not optimal, which it is among the codes with one
+    codeword per node.
+
+
+    The running times and the comparisons of accuracy are not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["physics.soc-ph", "cs.SI", "cs.IT"]
+  msc2020: ["05C82", "91D30", "94A29", "94A17", "60J10", "05C81"]
+
+sources:
+  - title: "The map equation"
+    authors:
+      - "Martin Rosvall"
+      - "Daniel Axelsson"
+      - "Carl T. Bergstrom"
+    id: "doi:10.1140/epjst/e2010-01179-1"
+    type: "article"
+    location: "Eur. Phys. J. Special Topics 178, 13-23 (2009); arXiv:0906.1405"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "A mathematical theory of communication"
+    authors:
+      - "Claude E. Shannon"
+    id: "doi:10.1002/j.1538-7305.1948.tb01338.x"
+    type: "article"
+    location: "Bell Syst. Tech. J. 27, 379-423 (1948)"
+    relationship: "background"
+    note: >-
+      The source coding theorem for one codebook, proved from Kraft's inequality and the inequality of
+      Gibbs, the standard argument.
+  - title: "A method for the construction of minimum-redundancy codes"
+    authors:
+      - "David A. Huffman"
+    id: "doi:10.1109/JRPROC.1952.273898"
+    type: "article"
+    location: "Proc. IRE 40, 1098-1101 (1952)"
+    relationship: "background"
+    note: >-
+      The optimality of Huffman's algorithm among prefix-free codes, proved by the exchange argument.
+  - title: "Stability of graph communities across time scales"
+    authors:
+      - "Jean-Charles Delvenne"
+      - "Sophia N. Yaliraki"
+      - "Mauricio Barahona"
+    id: "doi:10.1073/pnas.0903215107"
+    type: "article"
+    location: "Proc. Natl. Acad. Sci. USA 107, 12755-12760 (2010); arXiv:0812.1811"
+    relationship: "background"
+    note: >-
+      The modularity as the autocovariance of one step of a random walk, proved by the source's
+      computation.
+  - title: "PageRank: functional dependencies"
+    authors:
+      - "Paolo Boldi"
+      - "Massimo Santini"
+      - "Sebastiano Vigna"
+    id: "doi:10.1145/1629096.1629097"
+    type: "article"
+    location: "ACM Trans. Inf. Syst. 27(4), 19 (2009)"
+    relationship: "background"
+    note: >-
+      The random surfer without teleportation is trapped in clusters that do not point back; proved by
+      the formalization's own argument, the balance of flow along the paths that lead to the cluster.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-louvain"
+    relationship: "independent"
+    note: >-
+      The algorithm of Blondel et al. (2008) for the modularity, which the core algorithm of Section 5
+      follows; by the same maintainer. The proofs here do not use it.
+  - id: "https://github.com/vltanh/lean4-shannon1948"
+    relationship: "independent"
+    note: >-
+      Shannon's theorems for sources and channels; by the same maintainer. The bound for one codebook is
+      proved here on its own.
+  - id: "https://github.com/AnirudhG07/LeanHuffmanCoding"
+    relationship: "independent"
+    note: "Huffman's algorithm and its optimality in Lean 4. Not used."
+  - id: "https://github.com/leoleo58/Huffman"
+    relationship: "independent"
+    note: "Huffman's algorithm and its optimality in Lean 4. Not used."
+  - id: "https://isa-afp.org/entries/Huffman.html"
+    relationship: "independent"
+    note: "The optimality of Huffman's algorithm in Isabelle, by J. C. Blanchette. Not used."
+
+status:
+  scope: >-
+    The mathematical claims of the paper are formalized and proved, with the results that it takes from
+    Shannon, Huffman, and Delvenne, Yaliraki and Barahona. False as printed, with a counterexample proved:
+    that the length for the movements within modules decreases monotonically with the number of modules;
+    that a network of sources and sinks has its minimum at one single module (proved for independent
+    steps); and that a Huffman code is optimal for a list of distant locations (proved among the codes with
+    one codeword per node). With a condition that the paper does not state: the shorter codewords within
+    modules are for the lengths of the map equation, the visit frequencies of undirected networks for
+    connected ones, the trapped surfer for a cluster whose nodes have links and to which every node leads,
+    the modularity as a one-step measure for undirected networks, and Eqs. (6) and (7) with the weights
+    that nodes without outgoing links need. Not formalized: the running times, the accuracy of the search compared with other
+    algorithms, statements without precise content ("relatively robust", "change slightly"), advice on
+    the use of the method, and the citations that only give context.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.354 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version 4.8.2:
+        a main session that wrote the inventory, the statements, the proofs and the documents, and
+        sub-agents of the same model that checked the statements, the proofs and the report.
+      cost:
+        wall_time: "1.83 h"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code with Claude Opus 5.6 wrote the formalization and the
+    documents. No person has reviewed the proofs. See docs/Rosvall2009/CREDITS.md in the repository at
+    the submitted commit.
+
+fidelity:
+  divergences: >-
+    Statements: the false claims and the added conditions listed under the scope; and the claim
+    that any partition of the network of Fig. 3(c) into several modules has a high flow between them,
+    which has no precise meaning of "high", is stated for the four modules of the figure. Readings: a
+    partition is a labelling of the nodes by a finite type, and empty modules contribute nothing; the
+    weights of the links of Fig. 1, which the text does not give, are read from the widths in the drawing,
+    and give every printed value; printed values are rounded; the search algorithm is a relation that
+    allows every order of the nodes and every choice between equal decreases; the submodule movements are
+    for every division of the modules. Proofs: the paper argues in running text, and where it gives an
+    argument the proof follows it, with these differences. The claim on shorter codewords within modules
+    uses the rate of use of the module codebook, since the paper's argument leaves out the exit codeword.
+    Eq. (5) is proved for the relative weights, whether or not they are the visit frequencies. The paper
+    gives no argument for the optimality of the partitions in Figs. 2 and 3; it is proved by a branch and
+    bound search whose certificate the kernel checks. See docs/Rosvall2009/REPORT.md, Sections 3 to 7.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent, first check: the statements against the paper and its figures"
+    - "Claude Opus 5.6 sub-agent, second check: the statements and the proofs against the paper"
+    - "Claude Opus 5.6 sub-agent, third check: the report's findings and its account of the literature"
+  notes: >-
+    Independent agents checked the statements against the LaTeX source, looked for vacuous or misstated
+    theorems, compared the proofs with the paper's arguments, and recomputed the report's numbers. No
+    person has reviewed the work.
+
+alignment:
+  namespace: "Rosvall2009Challenge"
+  statements:
+    - source: "Section 2, prefix-free codes"
+      lean: "Rosvall2009Challenge.flatMap_injective"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "codewords of a prefix-free code, sent without punctuation, can be decoded"
+    - source: "Section 2, the two-level description"
+      lean: "Rosvall2009Challenge.describe_injective"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the two-level description of a walk can be decoded"
+    - source: "Section 2, the mean length per step"
+      lean: "Rosvall2009Challenge.tendsto_length_describe"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "almost surely, the length of the description of N steps divided by N tends to the mean codeword length, weighted by the rates of use"
+    - source: "Section 2, entering and exiting"
+      lean: "Rosvall2009Challenge.sum_enter_eq_exitRate"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "a module is entered at the rate at which it is exited"
+    - source: "Section 2, shorter codewords in a module"
+      lean: "Rosvall2009Challenge.moduleVisit_add_exitRate_le_one"
+      module: "Rosvall2009.Challenge"
+      status: "proved, for the lengths of the map equation"
+      note: "for the lengths of the map equation, a codeword in a module codebook is not longer than in a single codebook; Huffman codes can differ (E2 in the report)"
+    - source: "Section 2, the uniform code"
+      lean: "Rosvall2009Challenge.uniform_code"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "5 bits for each of the 25 nodes, and 355 bits for the walk of Fig. 1"
+    - source: "Fig. 1"
+      lean: "Rosvall2009Challenge.figure1"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the walk takes 314 bits with one codebook and 243 bits with the four modules"
+    - source: "Fig. 1(c), the codebooks as printed"
+      lean: "Rosvall2009Challenge.figure1_ambiguous"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "two printed module codebooks are not prefix-free, and the 243 bits have another reading"
+    - source: "Fig. 2, the codebooks"
+      lean: "Rosvall2009Challenge.figure2_codebooks"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the codebooks of Fig. 2 are prefix-free, with the codeword lengths of Fig. 1"
+    - source: "Fig. 2 (top)"
+      lean: "Rosvall2009Challenge.figure2_one_module"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "4.53 bits per step with one codebook, the least possible"
+    - source: "Section 2, a list of distant locations"
+      lean: "Rosvall2009Challenge.exists_pair_code_lt"
+      module: "Rosvall2009.Challenge"
+      status: "proved, a counterexample"
+      note: "counterexample to the claim that the Huffman code for one location is optimal for a list of distant locations: a code for pairs is shorter (E8 in the report)"
+    - source: "Fig. 2 (bottom)"
+      lean: "Rosvall2009Challenge.figure2_four_modules"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "0.13 + 2.97 = 3.09 bits per step with the four modules, 32 % less"
+    - source: "Fig. 2, the optimal partition"
+      lean: "Rosvall2009Challenge.figure2_optimal"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "no partition with any prefix-free codebooks takes less than the four modules"
+    - source: "Fig. 2, one module per node"
+      lean: "Rosvall2009Challenge.figure2_singletons"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "4.53 + 2.00 = 6.53 bits per step"
+    - source: "Fig. 2, the minimum of the map equation"
+      lean: "Rosvall2009Challenge.sampleModules_minimal"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the four modules minimize the map equation of the sample network"
+    - source: "Fig. 2, the length for module transitions"
+      lean: "Rosvall2009Challenge.index_term_mono"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "this length does not decrease when modules are divided"
+    - source: "Fig. 2, the length within modules"
+      lean: "Rosvall2009Challenge.figure2_module_length_lt"
+      module: "Rosvall2009.Challenge"
+      status: "proved, a counterexample"
+      note: "counterexample to the claim that this length decreases monotonically with the number of modules, on the sample network (E3 in the report)"
+    - source: "Section 3, Shannon's source coding theorem"
+      lean: "Rosvall2009Challenge.entropy_le_sum_mul_length"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the mean codeword length is at least the entropy"
+    - source: "Section 3, Eqs. (1) to (3)"
+      lean: "Rosvall2009Challenge.mapEquation_le_bitsPerStep"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the map equation, and each of its terms, is a lower bound for all prefix-free codebooks"
+    - source: "Section 3, the theoretical limit"
+      lean: "Rosvall2009Challenge.exists_bitsPerStep_le"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "some codebooks take at most one bit more per codeword"
+    - source: "Eq. (4)"
+      lean: "Rosvall2009Challenge.equation4"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the expanded form"
+    - source: "Section 3.1, the visit frequencies"
+      lean: "Rosvall2009Challenge.isSteadyState_linkWalk_iff"
+      module: "Rosvall2009.Challenge"
+      status: "proved, on connected networks"
+      note: "on a connected undirected network the visit frequencies are the relative weights of the nodes; connectedness is added (E4 in the report)"
+    - source: "Eq. (5)"
+      lean: "Rosvall2009Challenge.equation5"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the map equation of an undirected network"
+    - source: "Section 3.2, the random surfer"
+      lean: "Rosvall2009Challenge.surfer_isPrimitive"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "irreducible and aperiodic, with a unique steady state"
+    - source: "Section 3.2, nonuniform teleportation"
+      lean: "Rosvall2009Challenge.existsUnique_isSteadyState_surfer"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "a unique steady state for all teleportation weights"
+    - source: "Section 3.2, the power iteration"
+      lean: "Rosvall2009Challenge.powerStep_converges"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "it converges to the steady state, and its stopping rule is met"
+    - source: "Section 3.2, the limit without teleportation"
+      lean: "Rosvall2009Challenge.tendsto_trapped"
+      module: "Rosvall2009.Challenge"
+      status: "proved, with a condition on the cluster"
+      note: "the surfer gets trapped in a cluster that does not point back; every node leads to the cluster, and every node of the cluster has a link (E6 in the report)"
+    - source: "Eq. (6)"
+      lean: "Rosvall2009Challenge.equation6"
+      module: "Rosvall2009.Challenge"
+      status: "proved, with the weights of nodes without outgoing links specified"
+      note: "the exit probabilities with uniform teleportation; the weights of nodes without outgoing links are uniform (E5 in the report)"
+    - source: "Eq. (7)"
+      lean: "Rosvall2009Challenge.equation7"
+      module: "Rosvall2009.Challenge"
+      status: "proved, with the weights of nodes without outgoing links specified"
+      note: "the exit probabilities with nonuniform teleportation; the weights of nodes without outgoing links are the teleportation weights (E5 in the report)"
+    - source: "Fig. 3, the two networks"
+      lean: "Rosvall2009Challenge.figure3_networks"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "the properties that the caption and the text give"
+    - source: "Fig. 3, the modularity"
+      lean: "Rosvall2009Challenge.figure3_modularity"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "0.55 for the four modules and 0 for one module in both networks; the four modules are optimal"
+    - source: "Fig. 3(a) and (b)"
+      lean: "Rosvall2009Challenge.figure3_flow"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "3.33 and 3.94 bits; the four modules minimize the map equation"
+    - source: "Fig. 3(c) and (d)"
+      lean: "Rosvall2009Challenge.figure3_sourceSink"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "4.58 and 3.93 bits; one single module minimizes the map equation"
+    - source: "Section 4, the flow between the modules"
+      lean: "Rosvall2009Challenge.figure3_flow_between"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "fewer than one step in four switches modules in (a), more than one in two in (c)"
+    - source: "Section 4, the lower limit"
+      lean: "Rosvall2009Challenge.entropyRate_le_codelength"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "no partition goes below the entropy rate of the walk"
+    - source: "Section 4, networks without flow"
+      lean: "Rosvall2009Challenge.codelength_one_module_le"
+      module: "Rosvall2009.Challenge"
+      status: "proved, in a corrected form"
+      note: "one single module is optimal when the steps are independent, the corrected form of the claim (E7 in the report)"
+    - source: "Section 4, sources and sinks"
+      lean: "Rosvall2009Challenge.exists_sourceSink_codelength_lt"
+      module: "Rosvall2009.Challenge"
+      status: "proved, a counterexample"
+      note: "counterexample to the claim as printed: a network of sources and sinks whose minimum is not at one single module (E7 in the report)"
+    - source: "Section 4, the modularity"
+      lean: "Rosvall2009Challenge.modularity_eq_one_step"
+      module: "Rosvall2009.Challenge"
+      status: "proved, for undirected networks"
+      note: "the modularity compares one step of the walk with two independent positions"
+    - source: "Section 5, the objective"
+      lean: "Rosvall2009Challenge.length_ofWalk"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "what the algorithm minimizes is the map equation"
+    - source: "Section 5, the turns of the nodes"
+      lean: "Rosvall2009Challenge.localMoving_stops"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "they stop, for every order and every choice between equal decreases"
+    - source: "Section 5, the rebuilt network"
+      lean: "Rosvall2009Challenge.length_rebuild_sub"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "it measures the changes of the map equation of the original network"
+    - source: "Section 5, a level"
+      lean: "Rosvall2009Challenge.level_cases"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "merged modules are not separated, and a level that changes something decreases the map equation"
+    - source: "Section 5, the hierarchical rebuilding"
+      lean: "Rosvall2009Challenge.levels_stop"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "nothing changes from the level n - 1 on, for n nodes"
+    - source: "Section 5, the core algorithm"
+      lean: "Rosvall2009Challenge.exists_coreAlgorithm"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "it has a result on every network"
+    - source: "Section 5, the two extensions"
+      lean: "Rosvall2009Challenge.movements_cases"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "submodule and single-node movements decrease the map equation or change nothing"
+    - source: "Section 5, the extensions repeated"
+      lean: "Rosvall2009Challenge.movements_stop"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "they stop"
+    - source: "Section 5, single-node movements"
+      lean: "Rosvall2009Challenge.exists_movements_lt"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "an example where they improve the result of the core algorithm"
+    - source: "Section 5, submodule movements"
+      lean: "Rosvall2009Challenge.exists_submodule_movements_lt"
+      module: "Rosvall2009.Challenge"
+      status: "proved"
+      note: "an example where they improve the result of the core algorithm"
+
+acknowledgements: >-
+  Mathlib (Kraft's inequality, the logarithm and its concavity, matrices). MarkovChains
+  (https://github.com/vltanh/lean4-markov-chains): stationary laws, the convergence to them and the
+  strong law for transitions. NetworkScience and NetSciCommunityDetection, the libraries of the
+  collection.
