@@ -21,6 +21,12 @@ name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
 rev = "b7f0ef44effb525bab5de07cbf8169f0895d9a41"
 
+# Finite Markov chains: stationary laws, convergence, laws of large numbers.
+[[require]]
+name = "MarkovChains"
+git = "https://github.com/vltanh/lean4-markov-chains"
+rev = "0b2fef5ed2b7a675eba63ae77f493dd18f78d25d"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
