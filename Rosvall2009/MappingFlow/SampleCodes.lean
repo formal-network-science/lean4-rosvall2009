@@ -4,9 +4,9 @@ public import Rosvall2009.MappingFlow.SampleOptimal
 
 /-! # The walk and the codebooks of Figs. 1 and 2
 
-The descriptions of the walk of Fig. 1 with the printed codewords, and the mean lengths of Fig. 2 for
-one module, for the four modules and for one module per node. The codewords are those that the figures
-print. -/
+The descriptions of the walk of Fig. 1 with the printed codewords, and the mean lengths of Fig. 2
+for one module, for the four modules and for one module per node. The codewords are those that the
+figures print. -/
 
 @[expose] public section
 
@@ -22,9 +22,9 @@ theorem sampleWalk_isChain :
 theorem isPrefixCode_oneLevelWords : IsPrefixCode fun α => bits (oneLevelWords α) := by
   unfold IsPrefixCode; decide +kernel
 
-/-- **Figure 1** (`fig1`): the walk visits `71` nodes along links, in `70` steps. The codebook of (b)
-is prefix-free, and describes the walk with the `314` bits of (b). The codebooks of (c) describe it
-with the `243` bits of (c), and give each node a shorter codeword. -/
+/-- **Figure 1** (`fig1`): the walk visits `71` nodes along links, in `70` steps. The codebook of
+(b) is prefix-free, and describes the walk with the `314` bits of (b). The codebooks of (c) describe
+it with the `243` bits of (c), and give each node a shorter codeword. -/
 theorem figure1 :
     sampleWalk.length = 71 ∧ sampleWalk.IsChain (fun α β => sampleNetwork α β ≠ 0) ∧
     IsPrefixCode (fun α => bits (oneLevelWords α)) ∧
@@ -62,14 +62,17 @@ theorem figure1_ambiguous :
 
 /-! ### Figure 2 -/
 
-/-- The codebooks of **Figure 2** (bottom) are prefix-free (`fig2:prefix`), and their codewords have the
-lengths of those of Fig. 1(c). -/
+/-- The codebooks of **Figure 2** are prefix-free (`fig2:prefix`), and their codewords have the
+lengths of those of Fig. 1: the codebook of the top, for one module, those of Fig. 1(b), and the
+codebooks of the bottom, for the four modules, those of Fig. 1(c). -/
 theorem figure2_codebooks :
+    IsPrefixCode (fun α => bits (oneLevelWords₂ α)) ∧
+    (∀ α, (bits (oneLevelWords₂ α)).length = (bits (oneLevelWords α)).length) ∧
     IsPrefixCode (fun i => bits (indexWords i)) ∧
     (∀ i, IsPrefixCode (moduleBooks exitWords nodeWords₂ i)) ∧
     ∀ α, (bits (nodeWords₂ α)).length = (bits (nodeWords α)).length := by
   unfold IsPrefixCode
-  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 variable {p : Fin 25 → ℝ}
 
@@ -119,9 +122,9 @@ theorem sum_module_words : ∑ α, sampleDegree α *
     ∑ i, cut sampleWeight (module sampleModules i) *
       (moduleBooks exitWords nodeWords₂ i none).length = 848 := by decide +kernel
 
-/-- **Figure 2** (bottom) (`fig2:four-modules`): with the four modules, the index codebook takes `0.13`
-and the module codebooks take `2.97` bits per step, together `3.09`, which is shorter by 32 % than
-`4.53`. -/
+/-- **Figure 2** (bottom) (`fig2:four-modules`): with the four modules, the index codebook takes
+`0.13` and the module codebooks take `2.97` bits per step, together `3.09`, which is shorter by 32 %
+than `4.53`. -/
 theorem figure2_four_modules (hp : IsSteadyState (linkWalk sampleNetwork) p) :
     ∑ i, exitRate (stepRate (linkWalk sampleNetwork) p) sampleModules i *
       (bits (indexWords i)).length = 37 / 286 ∧

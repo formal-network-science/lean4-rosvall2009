@@ -4,8 +4,8 @@ public import Rosvall2009.Comparison.Flow
 
 /-! # Fig. 3: the flow between the four modules
 
-The rates at which the walker leaves the four modules of the two networks: `0.25` per step in the
-network "flow", and `0.58` in the network "source-sink", where most steps leave a module. -/
+The rates at which the walker leaves the four modules of the two networks: `0.247` per step in the
+network "flow", and `0.576` in the network "source-sink", where most steps leave a module. -/
 
 public section
 
@@ -15,7 +15,9 @@ open Finset Certificate
 
 /-- **Section 4** (`sec4:flow-between`): in the network "flow" the walker switches between the four
 modules of Fig. 3 on fewer than one step in four; in the network "source-sink" it does so on more
-than one step in two, and the four modules have a high flow between them. -/
+than one step in two, and the four modules have a high flow between them. The paper says this of any
+partition of the network "source-sink" into several modules, without a precise meaning of "high";
+that no partition is better than one single module is `figure3_sourceSink`. -/
 theorem figure3_flow_between :
     (∀ p, IsSteadyState (surfer 0.15 (uniform (Fin 16)) (ofLinks flowLinks)) p →
       ∑ i, exitRate (stepRate (surfer 0.15 (uniform (Fin 16)) (ofLinks flowLinks)) p) fourModules i

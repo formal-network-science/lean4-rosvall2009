@@ -81,7 +81,7 @@ include hp
 theorem visit (α : Fin 16) : W * p α = d α := by
   have hW : (W : ℝ) ≠ 0 := Nat.cast_ne_zero.2 h.pos.ne'
   have := (surfer_isPrimitive (w := ofLinks links) (τ := 0.15)
-    (fun α β => by rw [ofLinks_eq]; positivity) (by norm_num) (by norm_num)).2.unique hp
+    (fun α β => by rw [ofLinks_eq]; positivity) (by norm_num) (by norm_num)).2.2.unique hp
     h.isSteadyState
   rw [this]
   field_simp

@@ -28,14 +28,14 @@ theorem IsPrefixCode.eq_of_append_eq {w : σ → List Bool} (hw : IsPrefixCode w
 theorem IsPrefixCode.ne_nil {w : σ → List Bool} (hw : IsPrefixCode w) {a b : σ} (hab : a ≠ b) :
     w a ≠ [] := fun h => hab (hw a b (h ▸ List.nil_prefix))
 
-/-- **Section 2** (`sec2:prefix-free`): codewords of a prefix-free code can be sent concatenated
-without punctuation and still be unambiguously decoded. -/
+/-- **Section 2** (`sec2:prefix-free`): codewords of a prefix-free code, none of them empty, can be
+sent concatenated without punctuation and still be unambiguously decoded. -/
 theorem flatMap_injective {w : σ → List Bool} (hw : IsPrefixCode w) (ne : ∀ a, w a ≠ []) :
     Function.Injective fun l : List σ => l.flatMap w :=
   InformationTheory.flatMap_injective_of_prefixFree hw ne
 
-/-- **Section 2** (`sec2:decode`): the receiver decodes the two-level description of a walk, when the
-index codebook and each module codebook are prefix-free. -/
+/-- **Section 2** (`sec2:decode`): the receiver decodes the two-level description of a walk, when
+the index codebook and each module codebook are prefix-free. -/
 theorem describe_injective [DecidableEq ι] {c : V → ι} {index : ι → List Bool}
     {book : (i : ι) → ModuleName c i → List Bool} (hindex : IsPrefixCode index)
     (hbook : ∀ i, IsPrefixCode (book i)) : Function.Injective (describe c index book) := by

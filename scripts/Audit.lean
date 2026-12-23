@@ -72,6 +72,8 @@ import all Rosvall2009.Search.Improvement
 import all Rosvall2009.Search.Length
 import all Rosvall2009.Search.Levels
 import all Rosvall2009.Search.LocalMoving
+import all Rosvall2009.Search.NatFlow
+import all Rosvall2009.Search.Submodules
 import all Rosvall2009.Search.Transport
 import all Rosvall2009.Solution
 
@@ -148,7 +150,9 @@ meta def paperResults : List (String × Name) :=
    ("fig2:optimal", ``Rosvall2009.figure2_optimal),
    ("fig2:shannon-optimal", ``Rosvall2009.sampleModules_minimal),
    ("fig2:index-mono", ``Rosvall2009.index_term_mono),
-   ("fig2:module-monotone", ``Rosvall2009.exists_module_term_lt),
+   ("fig2:module-monotone", ``Rosvall2009.figure2_module_length_lt),
+   ("fig2:index-limit", ``Rosvall2009.index_le_bits),
+   ("fig2:module-limit", ``Rosvall2009.module_le_bits),
    ("sec3:limit", ``Rosvall2009.mapEquation_le_bitsPerStep),
    ("sec3:limit", ``Rosvall2009.exists_bitsPerStep_le),
    ("sec3:switch", ``Rosvall2009.sum_exitRate),
@@ -179,7 +183,8 @@ meta def paperResults : List (String × Name) :=
    ("sec5:levels", ``Rosvall2009.levels_stop),
    ("sec5:extensions", ``Rosvall2009.movements_cases),
    ("sec5:repeat", ``Rosvall2009.movements_stop),
-   ("sec5:improve", ``Rosvall2009.exists_movements_lt)]
+   ("sec5:improve", ``Rosvall2009.exists_movements_lt),
+   ("sec5:improve", ``Rosvall2009.exists_submodule_movements_lt)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/Rosvall2009/comparator.json`), as the Solution restates them. -/
@@ -199,7 +204,7 @@ meta def solutionResults : List Name :=
    ``Rosvall2009Challenge.figure2_singletons,
    ``Rosvall2009Challenge.sampleModules_minimal,
    ``Rosvall2009Challenge.index_term_mono,
-   ``Rosvall2009Challenge.exists_module_term_lt,
+   ``Rosvall2009Challenge.figure2_module_length_lt,
    ``Rosvall2009Challenge.entropy_le_sum_mul_length,
    ``Rosvall2009Challenge.mapEquation_le_bitsPerStep,
    ``Rosvall2009Challenge.exists_bitsPerStep_le,
@@ -229,7 +234,8 @@ meta def solutionResults : List Name :=
    ``Rosvall2009Challenge.exists_coreAlgorithm,
    ``Rosvall2009Challenge.movements_cases,
    ``Rosvall2009Challenge.movements_stop,
-   ``Rosvall2009Challenge.exists_movements_lt]
+   ``Rosvall2009Challenge.exists_movements_lt,
+   ``Rosvall2009Challenge.exists_submodule_movements_lt]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -49,9 +49,10 @@ theorem sum_enter_eq_exitRate (hP : ∀ α, ∑ β, P α β = 1) (hp : IsSteadyS
     exact sum_congr rfl fun β _ => hp.2.2 β
   linarith
 
-/-- **Section 2** (`sec2:shorter`): the module codebook is used at a rate of at most `1`, so that the
-length `-log (p_α / p_↻^i)` of the codeword of a node of the module `i` is at most the length
-`-log p_α` in a single codebook. -/
+/-- **Section 2** (`sec2:shorter`): the module codebook is used at a rate of at most `1`, so that
+the length `-log (p_α / p_↻^i)` of the codeword of a node of the module `i` is at most the length
+`-log p_α` in a single codebook. For Huffman codes, whose lengths are whole numbers, the codeword in
+the module can be longer (`exists_codeword_longer`). -/
 theorem moduleVisit_add_exitRate_le_one (hP : ∀ α β, 0 ≤ P α β) (hP' : ∀ α, ∑ β, P α β = 1)
     (hp : IsSteadyState P p) (c : V → ι) (i : ι) :
     moduleVisit p c i + exitRate (stepRate P p) c i ≤ 1 := by
@@ -88,8 +89,9 @@ theorem exitRate_comp_le [Fintype κ] {f : V → V → ℝ} (hf : ∀ α β, 0 �
   rintro rfl
   exact hβ hk
 
-/-- **Figure 2** (`fig2:index-mono`): the description length for module transitions does not decrease
-when the modules are divided. -/
+/-- **Figure 2** (`fig2:index-mono`): the description length for module transitions does not
+decrease when the modules are divided. The paper states this for the partitions into `m` modules
+that it plots, which need not divide one another. -/
 theorem index_term_mono [Fintype ι] [Fintype κ] {f : V → V → ℝ} (hf : ∀ α β, 0 ≤ f α β)
     (parts : V → κ) (g : κ → ι) :
     (∑ i, exitRate f (g ∘ parts) i) * indexEntropy (exitRate f (g ∘ parts)) ≤

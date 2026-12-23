@@ -268,11 +268,22 @@ def Rebuilding (F : Flow V) (M M' : Setoid V) : Prop :=
 def CoreAlgorithm (F : Flow V) (M : Setoid V) : Prop := Rebuilding F ⊥ M
 
 open scoped Classical in
+/-- On an undirected network with the weights `w`, the partition `S` gives the submodules of the
+modules of `M`: each module is treated as a network on its own, with the links between its nodes,
+and the core algorithm is applied to this network. -/
+def IsSubmodules (w : V → V → ℝ) (M S : Setoid V) : Prop :=
+  S ≤ M ∧ ∀ A : Quotient M,
+    let u : {α // (⟦α⟧ : Quotient M) = A} → {α // (⟦α⟧ : Quotient M) = A} → ℝ := fun α β => w α β
+    CoreAlgorithm (Flow.ofWalk (linkWalk u) (fun α => ∑ β, relativeWeight u α β) u)
+      (S.comap Subtype.val)
+
+open scoped Classical in
 /-- The two extensions of the core algorithm, from the partition `M` to `M'`. The partition `S`
 divides the modules of `M` into submodules; in the single-node movements they are the nodes. The
 submodules are moved back to their modules, so that they form the partition `M`, and the algorithm
 is applied again with the submodules freely movable between the modules. Any `S` that divides the
-modules is allowed, in particular the submodules that the algorithm finds in each module. -/
+modules is allowed: the submodules that the algorithm finds in each module (`IsSubmodules`), and
+those that it finds recursively, with subsubmodules. -/
 def Movements (F : Flow V) (S M M' : Setoid V) : Prop :=
   S ≤ M ∧ ∃ c c' : Quotient S → Quotient S, (Setoid.ker fun α => c ⟦α⟧) = M ∧
     LocalMoving (F.rebuild S) c c' ∧ Rebuilding F (Setoid.ker fun α => c' ⟦α⟧) M'
@@ -332,6 +343,13 @@ def oneLevelWords : Fin 25 → String :=
   !["01011", "0110", "0011", "10111", "1100", "1111100", "1001", "11011", "10000", "0100",
     "11010", "111111", "0111", "10001", "10110", "00010", "1110", "1111101", "10101", "01010",
     "0000", "0010", "10100", "11110", "00011"]
+
+/-- The codewords of the codebook of Fig. 2 (top). They differ from those of Fig. 1(b) at the nodes
+`5`, `11`, `15`, `17`, `21` and `24`. -/
+def oneLevelWords₂ : Fin 25 → String :=
+  !["01011", "0110", "0011", "10111", "1100", "1111110", "1001", "11011", "10000", "0100",
+    "11010", "111110", "0111", "10001", "10110", "00101", "1110", "1111111", "10101", "01010",
+    "0000", "0001", "10100", "11110", "00100"]
 
 /-- The codewords of the index codebook of Figs. 1(c) and 2. -/
 def indexWords : Fin 4 → String := !["111", "0", "10", "110"]

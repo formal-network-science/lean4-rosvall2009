@@ -4,8 +4,8 @@ public import Rosvall2009.MapEquation.Directed
 
 /-! # Small teleportation probabilities
 
-Section 3.2: as `τ → 0`, the random surfer gets trapped in small clusters that do not point back into
-the bulk of the network. The paper cites Boldi, Santini and Vigna, *PageRank: functional
+Section 3.2: as `τ → 0`, the random surfer gets trapped in small clusters that do not point back
+into the bulk of the network. The paper cites Boldi, Santini and Vigna, *PageRank: functional
 dependencies*, ACM Trans. Inf. Syst. 27 (2009), for this. The proof here is the balance of the flow
 into the cluster, which is at most `τ`. -/
 
@@ -17,8 +17,9 @@ open Finset Filter Topology
 
 variable {V : Type*} [Fintype V] {w : V → V → ℝ}
 
-/-- **Section 3.2** (`sec3.2:trap`): when every node leads to the cluster `C` along the links, and no
-link leaves `C`, the visit frequencies of the nodes outside `C` tend to `0` as `τ → 0`. -/
+/-- **Section 3.2** (`sec3.2:trap`): when every node leads to the cluster `C` along the links, no
+link leaves `C`, and every node of `C` has a link, the visit frequencies of the nodes outside `C`
+tend to `0` as `τ → 0`. From a node of `C` without a link the surfer would teleport out of `C`. -/
 theorem tendsto_trapped (nonneg : ∀ α β, 0 ≤ w α β) {C : Set V}
     (closed : ∀ α ∈ C, ∀ β ∉ C, w α β = 0) (outlink : ∀ α ∈ C, ∃ β, w α β ≠ 0)
     (reach : ∀ α, ∃ β ∈ C, Relation.ReflTransGen (fun x y => 0 < w x y) α β) {p : ℝ → V → ℝ}

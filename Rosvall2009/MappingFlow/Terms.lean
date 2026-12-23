@@ -4,10 +4,11 @@ public import Rosvall2009.MappingFlow.SampleCodes
 
 /-! # The lengths of the codewords: the uniform code, and the effect of dividing a module
 
-The uniform code of Section 2, and two examples that delimit the paper's account of how the
-codewords change when a module is divided. The description length of the movements within modules
-can increase (`exists_module_term_lt`), and the codeword of a node in an optimal module codebook can
-be longer than in an optimal single codebook (`exists_codeword_longer`). -/
+The uniform code of Section 2, and examples that delimit the paper's account of how the codewords
+change when a module is divided. The description length of the movements within modules can
+increase, on the sample network for Huffman codes (`figure2_module_length_lt`) and on two linked
+nodes for the map equation (`exists_module_term_lt`), and the codeword of a node in an optimal
+module codebook can be longer than in an optimal single codebook (`exists_codeword_longer`). -/
 
 @[expose] public section
 
@@ -41,17 +42,60 @@ theorem uniform_code :
   · rw [List.length_flatMap, List.map_congr_left fun α _ => hw α, List.map_const', List.sum_replicate]
     decide +kernel
 
+/-- Five modules of the network of Figs. 1 and 2: the nodes `12`, `17`, `19` and `20` are taken off
+the green module. -/
+def splitModules : Fin 25 → Fin 5 :=
+  ![0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 4, 2, 1, 2, 2, 4, 3, 4, 4, 3, 2, 3, 3]
+
+/-- The rates of the names of the five module codebooks, in increasing order. -/
+def splitNames : Fin 5 → List ℕ :=
+  ![[2, 3, 8, 8, 11, 16, 20], [6, 9, 10, 10, 11, 15, 16, 19], [7, 9, 10, 23, 33], [3, 7, 10, 12, 14],
+    [4, 8, 13, 17, 38]]
+
+theorem splitNames_eq : ∀ i, cut sampleWeight (module splitModules i) ::ₘ
+    (module splitModules i).val.map sampleDegree = (splitNames i : Multiset ℕ) := by decide +kernel
+
+theorem splitNames_sorted : ∀ i, (splitNames i).Pairwise (· ≤ ·) := by decide +kernel
+
+theorem sum_mergeCost_splitNames :
+    ∑ i, External.Huffman1952.mergeCost 10 (splitNames i) = 891 := by decide +kernel
+
+/-- **Figure 2** (`fig2:module-monotone`): the description length for the movements within modules
+can increase with the number of modules. When the green module of the sample network is divided into
+two, this length, `848 / 286` bits per step for the four modules, rises by at least `0.15` bits,
+whatever the prefix-free codebooks. The paper states that this length decreases monotonically with
+the number `m` of modules, for the partitions into `m` modules that it plots; the curve that it
+draws rises too, from `16` to `17` modules and from `20` to `21`. -/
+theorem figure2_module_length_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
+    ∃ (parts : Fin 25 → Fin 5) (g : Fin 5 → Fin 4), g ∘ parts = sampleModules ∧
+      ∀ book : (i : Fin 5) → ModuleName parts i → List Bool, (∀ i, IsPrefixCode (book i)) →
+        848 / 286 + 0.15 ≤ ∑ α, p α * (book (parts α) (some ⟨α, rfl⟩)).length +
+          ∑ i, exitRate (stepRate (linkWalk sampleNetwork) p) parts i * (book i none).length := by
+  refine ⟨splitModules, ![0, 1, 2, 3, 2], by decide +kernel, fun book hbook => ?_⟩
+  have hq (i : Fin 5) : exitRate (stepRate (linkWalk sampleNetwork) p) splitModules i =
+      cut sampleWeight (module splitModules i) / 286 := by
+    rw [← sample_exitRate hp]; field_simp
+  have huffman (i : Fin 5) := mergeCost_le_bits (hbook i) (splitNames_sorted i)
+    ((map_nameWeight sampleDegree (fun i => cut sampleWeight (module splitModules i)) splitModules
+      i).trans (by rw [splitNames_eq])) 10
+  have h := sum_le_sum fun i (_ : i ∈ univ) => huffman i
+  rw [← sum_module_bits (fun α => (sampleDegree α : ℝ))
+    (fun i => (cut sampleWeight (module splitModules i) : ℝ)) splitModules book, ← Nat.cast_sum,
+    sum_mergeCost_splitNames] at h
+  simp only [hq, sample_visit_eq hp, div_mul_eq_mul_div, ← sum_div, ← add_div]
+  rw [le_div_iff₀ (by norm_num)]
+  refine le_trans ?_ h
+  norm_num
+
 /-- The rates of a walk on two linked nodes. -/
 theorem two_nodes : IsSteadyState (linkWalk fun α β : Fin 2 => if α = β then 0 else 1)
     fun _ => 1 / 2 := by
   refine ⟨fun _ => by norm_num, by norm_num, fun β => ?_⟩
   fin_cases β <;> norm_num [linkWalk]
 
-/-- The description length of the movements within modules can increase when a module is divided
-(`fig2:module-monotone`): on two linked nodes it is `1` bit per step with one module, and `2` bits
-per step with one module for each node, whose codebook describes the node and the exit. The paper
-states, for the best partitions of its sample network into `m` modules, that this length decreases
-monotonically with `m`. -/
+/-- The term of the module codebooks in the map equation can increase too when a module is divided:
+on two linked nodes it is `1` bit per step with one module, and `2` bits per step with one module
+for each node, whose codebook describes the node and the exit. -/
 theorem exists_module_term_lt : ∃ (w : Fin 2 → Fin 2 → ℝ) (p : Fin 2 → ℝ), (∀ α β, 0 ≤ w α β) ∧
     (∀ α β, w α β = w β α) ∧ IsSteadyState (linkWalk w) p ∧
     ∑ i, (moduleVisit p (fun _ => ()) i + exitRate (stepRate (linkWalk w) p) (fun _ => ()) i) *
@@ -89,8 +133,8 @@ def longerDegree : Fin 4 → ℕ := ![3, 9, 3, 7]
 def longerModules : Fin 4 → Fin 2 := ![0, 0, 1, 1]
 
 /-- The codewords locating a node in its module need not be shorter than those of a global code
-(`sec2:shorter-huffman`): on some network, a codebook of least mean length for a module gives a node a
-longer codeword than a single codebook of least mean length for all the nodes. The module codebook
+(`sec2:shorter-huffman`): on some network, a codebook of least mean length for a module gives a node
+a longer codeword than a single codebook of least mean length for all the nodes. The module codebook
 also has a codeword for the exit, which can take the short codeword. The codewords of the lengths
 `-log p` of the map equation are never longer (`moduleVisit_add_exitRate_le_one`), nor are those of
 the network of Fig. 1 (`figure1`). -/

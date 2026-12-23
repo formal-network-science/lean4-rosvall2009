@@ -5,10 +5,9 @@ public import Rosvall2009.MapEquation.Directed
 
 /-! # The power iteration
 
-Section 3.2: an iteration of the paper's procedure is a step of the random surfer
-(`powerStep_eq`), and the iteration from the uniform distribution converges to the steady state, meets
-its stopping rule for every threshold, and stops close to the steady state
-(`powerStep_converges`). -/
+Section 3.2: an iteration of the paper's procedure is a step of the random surfer (`powerStep_eq`),
+and the iteration from the uniform distribution converges to the steady state, meets its stopping
+rule for every threshold, and stops close to the steady state (`powerStep_converges`). -/
 
 @[expose] public section
 
@@ -57,8 +56,8 @@ theorem iterate_powerStep_eq [DecidableEq V] [Nonempty V] (w : V → V → ℝ) 
     rfl
 
 /-- **Section 3.2** (`sec3.2:power`): the power iteration from the uniform distribution converges to
-the steady state `p`, its stopping rule is met for every threshold `ε`, and the distribution at which
-it stops is within `ε (1 - τ) / τ` of `p`. -/
+the steady state `p`, its stopping rule is met for every threshold `ε`, and the distribution at
+which it stops is within `ε (1 - τ) / τ` of `p`. -/
 theorem powerStep_converges (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ) (hτ' : τ ≤ 1) {p : V → ℝ}
     (hp : IsSteadyState (surfer τ (uniform V) w) p) :
     (∀ α, Tendsto (fun k => (powerStep τ w)^[k] (uniform V) α) atTop (𝓝 (p α))) ∧
@@ -75,7 +74,7 @@ theorem powerStep_converges (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ) (
     simp only [iterate_powerStep_eq]
     exact MarkovChain.tendsto_vecMul_pow
       (surfer_mem_rowStochastic nonneg hτ.le hτ' uniform_nonneg sum_uniform)
-      (surfer_isPrimitive nonneg hτ hτ').1 (isSteadyState_iff_isStationary.1 hp)
+      (surfer_isPrimitive nonneg hτ hτ').2.1 (isSteadyState_iff_isStationary.1 hp)
       ⟨uniform_nonneg, sum_uniform⟩ α
   refine ⟨lim, fun ε hε => ?_, fun ε k h => ?_⟩
   · have h : Tendsto (fun k => ∑ α, |(powerStep τ w)^[k + 1] (uniform V) α -

@@ -17,7 +17,7 @@
     "Rosvall2009Challenge.figure2_singletons",
     "Rosvall2009Challenge.sampleModules_minimal",
     "Rosvall2009Challenge.index_term_mono",
-    "Rosvall2009Challenge.exists_module_term_lt",
+    "Rosvall2009Challenge.figure2_module_length_lt",
     "Rosvall2009Challenge.entropy_le_sum_mul_length",
     "Rosvall2009Challenge.mapEquation_le_bitsPerStep",
     "Rosvall2009Challenge.exists_bitsPerStep_le",
@@ -47,7 +47,8 @@
     "Rosvall2009Challenge.exists_coreAlgorithm",
     "Rosvall2009Challenge.movements_cases",
     "Rosvall2009Challenge.movements_stop",
-    "Rosvall2009Challenge.exists_movements_lt"
+    "Rosvall2009Challenge.exists_movements_lt",
+    "Rosvall2009Challenge.exists_submodule_movements_lt"
   ],
   "definition_names": [],
   "permitted_axioms": [

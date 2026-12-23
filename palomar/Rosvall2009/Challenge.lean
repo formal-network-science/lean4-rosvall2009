@@ -42,7 +42,7 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
   for the map equation. Two codebooks printed in Fig. 1(c) are not prefix-free; those of Fig. 2 are.
   When a module is divided, the length for the transitions between modules does not decrease; the
   length for the movements within modules, which the paper states to decrease with the number of
-  modules, can increase (`exists_module_term_lt`).
+  modules on its sample network, can increase there (`figure2_module_length_lt`).
 - Section 3: Shannon's bound, the map equation as a lower bound of the mean length of every
   two-level description, Eqs. (4), (5), (6), (7), the visit rates of an undirected network, the
   unique steady state of the random surfer, the power iteration, and the trapping of the surfer as
@@ -56,7 +56,7 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
 - Section 5: the search algorithm stops, whatever the orders and the choices; the rebuilt network
   measures the same changes of the map equation; modules that are joined stay joined; each level and
   each of the two extensions decreases the map equation or changes nothing, the repetition of the
-  extensions stops, and the extensions can improve on the core algorithm. -/
+  extensions stops, and each of the two can improve on the core algorithm. -/
 
 @[expose] public section
 
@@ -307,11 +307,22 @@ def Rebuilding (F : Flow V) (M M' : Setoid V) : Prop :=
 def CoreAlgorithm (F : Flow V) (M : Setoid V) : Prop := Rebuilding F ⊥ M
 
 open scoped Classical in
+/-- On an undirected network with the weights `w`, the partition `S` gives the submodules of the
+modules of `M`: each module is treated as a network on its own, with the links between its nodes,
+and the core algorithm is applied to this network. -/
+def IsSubmodules (w : V → V → ℝ) (M S : Setoid V) : Prop :=
+  S ≤ M ∧ ∀ A : Quotient M,
+    let u : {α // (⟦α⟧ : Quotient M) = A} → {α // (⟦α⟧ : Quotient M) = A} → ℝ := fun α β => w α β
+    CoreAlgorithm (Flow.ofWalk (linkWalk u) (fun α => ∑ β, relativeWeight u α β) u)
+      (S.comap Subtype.val)
+
+open scoped Classical in
 /-- The two extensions of the core algorithm, from the partition `M` to `M'`. The partition `S`
 divides the modules of `M` into submodules; in the single-node movements they are the nodes. The
 submodules are moved back to their modules, so that they form the partition `M`, and the algorithm
 is applied again with the submodules freely movable between the modules. Any `S` that divides the
-modules is allowed, in particular the submodules that the algorithm finds in each module. -/
+modules is allowed: the submodules that the algorithm finds in each module (`IsSubmodules`), and
+those that it finds recursively, with subsubmodules. -/
 def Movements (F : Flow V) (S M M' : Setoid V) : Prop :=
   S ≤ M ∧ ∃ c c' : Quotient S → Quotient S, (Setoid.ker fun α => c ⟦α⟧) = M ∧
     LocalMoving (F.rebuild S) c c' ∧ Rebuilding F (Setoid.ker fun α => c' ⟦α⟧) M'
@@ -371,6 +382,13 @@ def oneLevelWords : Fin 25 → String :=
   !["01011", "0110", "0011", "10111", "1100", "1111100", "1001", "11011", "10000", "0100",
     "11010", "111111", "0111", "10001", "10110", "00010", "1110", "1111101", "10101", "01010",
     "0000", "0010", "10100", "11110", "00011"]
+
+/-- The codewords of the codebook of Fig. 2 (top). They differ from those of Fig. 1(b) at the nodes
+`5`, `11`, `15`, `17`, `21` and `24`. -/
+def oneLevelWords₂ : Fin 25 → String :=
+  !["01011", "0110", "0011", "10111", "1100", "1111110", "1001", "11011", "10000", "0100",
+    "11010", "111110", "0111", "10001", "10110", "00101", "1110", "1111111", "10101", "01010",
+    "0000", "0001", "10100", "11110", "00100"]
 
 /-- The codewords of the index codebook of Figs. 1(c) and 2. -/
 def indexWords : Fin 4 → String := !["111", "0", "10", "110"]
@@ -433,8 +451,8 @@ section MappingFlow
 
 variable {V ι : Type*}
 
-/-- Codewords of a prefix-free code can be sent concatenated without punctuation and still be
-unambiguously decoded. -/
+/-- Codewords of a prefix-free code, none of them empty, can be sent concatenated without
+punctuation and still be unambiguously decoded. -/
 theorem flatMap_injective {σ : Type*} {w : σ → List Bool} (hw : IsPrefixCode w)
     (ne : ∀ a, w a ≠ []) : Function.Injective fun l : List σ => l.flatMap w := sorry
 
@@ -464,7 +482,9 @@ theorem sum_enter_eq_exitRate [Fintype V] [DecidableEq ι] {P : Matrix V V ℝ}
 /-- The codewords for the locations in a region are not longer than those of a global code, for the
 lengths of the map equation: the module codebook is used at a rate of at most `1`, so that the
 length `-log (p_α / p_↻^i)` for a node of the module `i` is at most the length `-log p_α` in a
-single codebook. For the Huffman codes of the sample network, `figure1` compares the codewords. -/
+single codebook. For the Huffman codes of the sample network, `figure1` compares the codewords; on
+other networks a Huffman codeword in a module can be longer than in a single codebook, since the
+module codebook also has a codeword for the exit. -/
 theorem moduleVisit_add_exitRate_le_one [Fintype V] [DecidableEq ι] {P : Matrix V V ℝ}
     (hP : ∀ α β, 0 ≤ P α β) (hP' : ∀ α, ∑ β, P α β = 1) {p : V → ℝ} (hp : IsSteadyState P p)
     (c : V → ι) (i : ι) : moduleVisit p c i + exitRate (stepRate P p) c i ≤ 1 := sorry
@@ -498,9 +518,12 @@ theorem figure1_ambiguous :
     ∃ walk ≠ sampleWalk, describe sampleModules (fun i => bits (indexWords i))
       (moduleBooks exitWords nodeWords) walk = bits twoLevelBits := sorry
 
-/-- The codebooks of **Figure 2** (bottom) are prefix-free, and their codewords have the lengths of
-those of Fig. 1(c). -/
+/-- The codebooks of **Figure 2** are prefix-free, and their codewords have the lengths of those of
+Fig. 1: the codebook of the top, for one module, those of Fig. 1(b), and the codebooks of the
+bottom, for the four modules, those of Fig. 1(c). -/
 theorem figure2_codebooks :
+    IsPrefixCode (fun α => bits (oneLevelWords₂ α)) ∧
+    (∀ α, (bits (oneLevelWords₂ α)).length = (bits (oneLevelWords α)).length) ∧
     IsPrefixCode (fun i => bits (indexWords i)) ∧
     (∀ i, IsPrefixCode (moduleBooks exitWords nodeWords₂ i)) ∧
     ∀ α, (bits (nodeWords₂ α)).length = (bits (nodeWords α)).length := sorry
@@ -551,22 +574,23 @@ theorem sampleModules_minimal {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk
 
 /-- The description length for module transitions increases with the number of modules: the term of
 the index codebook in the map equation does not decrease when modules are divided, `g` giving the
-module that contains a part. -/
+module that contains a part. The paper states this for the partitions into `m` modules that it
+plots, which need not divide one another. -/
 theorem index_term_mono {κ : Type*} [Fintype V] [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] {f : V → V → ℝ} (hf : ∀ α β, 0 ≤ f α β) (parts : V → κ) (g : κ → ι) :
     (∑ i, exitRate f (g ∘ parts) i) * indexEntropy (exitRate f (g ∘ parts)) ≤
       (∑ k, exitRate f parts k) * indexEntropy (exitRate f parts) := sorry
 
-/-- The description length for within-module movements can increase with the number of modules: on
-two linked nodes, the term of the module codebooks in the map equation is `1` bit per step with one
-module, and `2` bits per step with one module for each node. The paper states that this length
-decreases monotonically with the number of modules, on its sample network. -/
-theorem exists_module_term_lt : ∃ (w : Fin 2 → Fin 2 → ℝ) (p : Fin 2 → ℝ), (∀ α β, 0 ≤ w α β) ∧
-    (∀ α β, w α β = w β α) ∧ IsSteadyState (linkWalk w) p ∧
-    ∑ i, (moduleVisit p (fun _ => ()) i + exitRate (stepRate (linkWalk w) p) (fun _ => ()) i) *
-      moduleEntropy p (exitRate (stepRate (linkWalk w) p) fun _ => ()) (fun _ => ()) i = 1 ∧
-    ∑ i, (moduleVisit p id i + exitRate (stepRate (linkWalk w) p) id i) *
-      moduleEntropy p (exitRate (stepRate (linkWalk w) p) id) id i = 2 := sorry
+/-- The description length for within-module movements can increase with the number of modules: when
+the green module of the sample network is divided into two, this length, `848 / 286 = 2.97` bits per
+step for the four modules, rises by at least `0.15` bits, whatever the prefix-free codebooks. The
+paper states that this length decreases monotonically with the number of modules, for the partitions
+that it plots. -/
+theorem figure2_module_length_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
+    ∃ (parts : Fin 25 → Fin 5) (g : Fin 5 → Fin 4), g ∘ parts = sampleModules ∧
+      ∀ book : (i : Fin 5) → ModuleName parts i → List Bool, (∀ i, IsPrefixCode (book i)) →
+        848 / 286 + 0.15 ≤ ∑ α, p α * (book (parts α) (some ⟨α, rfl⟩)).length +
+          ∑ i, exitRate (stepRate (linkWalk sampleNetwork) p) parts i * (book i none).length := sorry
 
 end MappingFlow
 
@@ -630,7 +654,8 @@ theorem equation5 {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β) {rel
 power of its transition matrix being positive, and it has a unique steady state. -/
 theorem surfer_isPrimitive [DecidableEq V] [Nonempty V] {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β)
     {τ : ℝ} (hτ : 0 < τ) (hτ' : τ ≤ 1) :
-    (surfer τ (uniform V) w).IsPrimitive ∧ ∃! p, IsSteadyState (surfer τ (uniform V) w) p := sorry
+    surfer τ (uniform V) w ∈ Matrix.rowStochastic ℝ V ∧ (surfer τ (uniform V) w).IsPrimitive ∧
+      ∃! p, IsSteadyState (surfer τ (uniform V) w) p := sorry
 
 /-- The random surfer has a unique steady state for all teleportation weights `t`, also when some of
 them are `0`. -/
@@ -732,7 +757,8 @@ theorem figure3_sourceSink {p : Fin 16 → ℝ}
 
 /-- In the network "flow" the walker switches between the four modules on fewer than one step in
 four; in the network "source-sink" it does so on more than one step in two, and the modules have a
-high flow between them. -/
+high flow between them. The paper says this of any partition of the network "source-sink" into
+several modules, without a precise meaning of "high". -/
 theorem figure3_flow_between :
     (∀ p, IsSteadyState (surfer 0.15 (uniform (Fin 16)) (ofLinks flowLinks)) p →
       ∑ i, exitRate (stepRate (surfer 0.15 (uniform (Fin 16)) (ofLinks flowLinks)) p) fourModules i
@@ -826,12 +852,22 @@ theorem movements_stop {F : Flow V} (visit : ∀ α, 0 ≤ F.visit α) (step : �
     {H : ℕ → Setoid V} (hH : ∀ k, ∃ S, Movements F S (H k) (H (k + 1))) :
     ∃ T, ∀ t ≥ T, H t = H T := sorry
 
-/-- The extensions can improve on the core algorithm: on some undirected network, single-node
-movements applied to a result of the core algorithm decrease the map equation. -/
+/-- The single-node movements can improve on the core algorithm: on some undirected network, applied
+to a result of the core algorithm, they decrease the map equation. -/
 theorem exists_movements_lt : ∃ (w : Fin 8 → Fin 8 → ℝ) (p : Fin 8 → ℝ), (∀ α β, 0 ≤ w α β) ∧
     (∀ α β, w α β = w β α) ∧ IsSteadyState (linkWalk w) p ∧
     ∃ M M', CoreAlgorithm (Flow.ofWalk (linkWalk w) p w) M ∧
       Movements (Flow.ofWalk (linkWalk w) p w) ⊥ M M' ∧
+      (Flow.ofWalk (linkWalk w) p w).lengthOf M' < (Flow.ofWalk (linkWalk w) p w).lengthOf M :=
+  sorry
+
+/-- The submodule movements can improve on the core algorithm: on some undirected network, the
+submodules `S` that the algorithm finds in the modules of a result `M` of the core algorithm can be
+moved so that the map equation decreases. -/
+theorem exists_submodule_movements_lt : ∃ (w : Fin 9 → Fin 9 → ℝ) (p : Fin 9 → ℝ),
+    (∀ α β, 0 ≤ w α β) ∧ (∀ α β, w α β = w β α) ∧ IsSteadyState (linkWalk w) p ∧
+    ∃ M S M', CoreAlgorithm (Flow.ofWalk (linkWalk w) p w) M ∧ IsSubmodules w M S ∧
+      Movements (Flow.ofWalk (linkWalk w) p w) S M M' ∧
       (Flow.ofWalk (linkWalk w) p w).lengthOf M' < (Flow.ofWalk (linkWalk w) p w).lengthOf M :=
   sorry
 

@@ -4,10 +4,10 @@ public import Rosvall2009.Comparison.Flow
 
 /-! # A source-sink network on which one module is not optimal
 
-`48` disjoint links on `96` nodes: every node is a source or a sink, and no movement along the links is
-longer than one step. With `τ = 0.15`, the partition into the pairs that the links join has a shorter
-description than one single module (`exists_sourceSink_codelength_lt`): the index codebook is long, but
-the walker follows a link often enough from each source. -/
+`48` disjoint links on `96` nodes: every node is a source or a sink, and no movement along the links
+is longer than one step. With `τ = 0.15`, the partition into the pairs that the links join has a
+shorter description than one single module (`exists_sourceSink_codelength_lt`): the index codebook
+is long, but the walker follows a link often enough from each source. -/
 
 @[expose] public section
 
@@ -91,9 +91,9 @@ end Certificate.DisjointLinks
 
 open Certificate.DisjointLinks
 
-/-- That every node is a source or a sink does not suffice for the minimum to be at one single module
-(`sec4:one-module`): some network of `96` nodes whose links allow no movement longer than one step has
-a partition into `48` modules with a shorter description than one single module. -/
+/-- That every node is a source or a sink does not suffice for the minimum to be at one single
+module (`sec4:one-module`): some network of `96` nodes whose links allow no movement longer than one
+step has a partition into `48` modules with a shorter description than one single module. -/
 theorem exists_sourceSink_codelength_lt :
     ∃ links : List (Fin 96 × Fin 96), IsSourceSink (ofLinks links) ∧
       ∃ c : Fin 96 → Fin 48, ∀ p, IsSteadyState (surfer 0.15 (uniform (Fin 96)) (ofLinks links)) p →
@@ -101,7 +101,7 @@ theorem exists_sourceSink_codelength_lt :
           codelength (surfer 0.15 (uniform (Fin 96)) (ofLinks links)) p (fun _ => ()) := by
   refine ⟨disjointLinks, isSourceSink, pairs, fun p hp => ?_⟩
   have hp' := (surfer_isPrimitive (w := ofLinks disjointLinks) (τ := 0.15)
-    (fun α β => by rw [ofLinks_eq_link]; positivity) (by norm_num) (by norm_num)).2.unique hp
+    (fun α β => by rw [ofLinks_eq_link]; positivity) (by norm_num) (by norm_num)).2.2.unique hp
     isSteadyState
   have hd (α : Fin 96) : ((262656 : ℕ) : ℝ) * p α = visit α := by
     rw [hp']; push_cast; field_simp

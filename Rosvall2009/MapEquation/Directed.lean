@@ -74,17 +74,18 @@ theorem surfer_pos (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ) (hτ' : τ
     (outlinks_nonneg nonneg (fun γ => (ht γ).le) α β)) (mul_pos hτ (ht β))
 
 /-- **Section 3.2** (`sec3.2:unique`): the random surfer with uniform teleportation is an
-irreducible and aperiodic Markov chain, and it has a unique steady state, by the Perron–Frobenius
-theorem. -/
+irreducible and aperiodic Markov chain, some power of its transition matrix being positive, and it
+has a unique steady state, by the Perron–Frobenius theorem. -/
 theorem surfer_isPrimitive [DecidableEq V] [Nonempty V] (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ)
     (hτ' : τ ≤ 1) :
-    (surfer τ (uniform V) w).IsPrimitive ∧ ∃! p, IsSteadyState (surfer τ (uniform V) w) p := by
+    surfer τ (uniform V) w ∈ Matrix.rowStochastic ℝ V ∧ (surfer τ (uniform V) w).IsPrimitive ∧
+      ∃! p, IsSteadyState (surfer τ (uniform V) w) p := by
+  have stochastic := surfer_mem_rowStochastic nonneg hτ.le hτ' uniform_nonneg sum_uniform
   have h : (surfer τ (uniform V) w).IsPrimitive :=
     ⟨surfer_nonneg nonneg hτ.le hτ' uniform_nonneg, 1, one_pos, by
       simpa using surfer_pos nonneg hτ hτ' uniform_pos⟩
-  refine ⟨h, ?_⟩
-  obtain ⟨p, hp⟩ := MarkovChain.exists_isStationary
-    (surfer_mem_rowStochastic nonneg hτ.le hτ' uniform_nonneg sum_uniform)
+  refine ⟨stochastic, h, ?_⟩
+  obtain ⟨p, hp⟩ := MarkovChain.exists_isStationary stochastic
   exact ⟨p, isSteadyState_iff_isStationary.2 hp, fun q hq =>
     (isSteadyState_iff_isStationary.1 hq).eq_of_isIrreducible h.isIrreducible hp⟩
 

@@ -19,8 +19,8 @@ open Finset Real
 
 variable {V ι : Type*} [Fintype V] [Fintype ι] [DecidableEq ι]
 
-/-- The weights of the names of the codebook of the module `i`: the visit rates of its nodes, and the
-exit probability. -/
+/-- The weights of the names of the codebook of the module `i`: the visit rates of its nodes, and
+the exit probability. -/
 def nameWeight (p : V → ℝ) (q : ι → ℝ) (c : V → ι) (i : ι) : ModuleName c i → ℝ
   | none => q i
   | some α => p α
@@ -62,7 +62,8 @@ theorem sum_module_bits (p : V → ℝ) (q : ι → ℝ) (c : V → ι)
   rfl
 
 omit [Fintype V] [DecidableEq ι] in
-/-- The index term of the map equation bounds the bits of the index codebook (`fig2:index-limit`). -/
+/-- **Figure 2** (`fig2:index-limit`): the index term of the map equation is a lower bound of the
+bits of the index codebook. -/
 theorem index_le_bits {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i) {index : ι → List Bool}
     (hindex : IsPrefixCode index) :
     (∑ i, q i) * indexEntropy q ≤ ∑ i, q i * (index i).length := by
@@ -71,7 +72,8 @@ theorem index_le_bits {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i) {index : ι → L
     (InformationTheory.sum_one_half_pow_length_le_one_of_prefixFree hindex)
 
 omit [Fintype ι] in
-/-- The term of the module `i` bounds the bits of its codebook. -/
+/-- **Figure 2** (`fig2:module-limit`): the term of the module `i` in the map equation is a lower
+bound of the bits of its codebook. -/
 theorem module_le_bits {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i) {c : V → ι}
     {i : ι} {w : ModuleName c i → List Bool} (hw : IsPrefixCode w) :
     (moduleVisit p c i + q i) * moduleEntropy p q c i ≤

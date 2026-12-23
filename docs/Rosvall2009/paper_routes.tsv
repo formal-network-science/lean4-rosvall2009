@@ -26,7 +26,9 @@ fig2:singletons	claim	1	fig2:one-module,sec2:huffman,sec3.1:visit
 fig2:optimal	claim	1	sec2:huffman,sec3.1:visit
 fig2:shannon-optimal	claim	1	map5b,sec3.1:visit
 fig2:index-mono	claim	1	
-sec3:limit	claim	1	sec3:shannon
+fig2:index-limit	claim	1	sec3:shannon
+fig2:module-limit	claim	1	sec3:shannon
+sec3:limit	claim	1	sec3:shannon,fig2:index-limit,fig2:module-limit
 sec3:switch	claim	1	
 map5b	equation	1	
 sec3:independent	claim	1	map5b
