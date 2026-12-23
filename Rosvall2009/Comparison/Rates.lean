@@ -5,10 +5,10 @@ public import Rosvall2009.MapEquation.Directed
 
 /-! # The rates of the random surfer on the networks of Fig. 3
 
-The random surfer with teleportation probability `0.15` on a network of `16` nodes whose nodes have at
-most three outgoing links has transition probabilities that are multiples of `1 / 1920`. Its steady
-state and the rates of its steps are then multiples of one unit fraction, which `Rates.visit` and
-`Rates.step` read off natural numbers that satisfy the equations of a steady state. -/
+The random surfer with teleportation probability `0.15` on a network of `16` nodes whose nodes have
+at most three outgoing links has transition probabilities that are multiples of `1 / 1920`. Its
+steady state and the rates of its steps are then multiples of one unit fraction, which `Rates.visit`
+and `Rates.step` read off natural numbers that satisfy the equations of a steady state. -/
 
 @[expose] public section
 
@@ -80,9 +80,9 @@ include hp
 
 theorem visit (α : Fin 16) : W * p α = d α := by
   have hW : (W : ℝ) ≠ 0 := Nat.cast_ne_zero.2 h.pos.ne'
-  have := (existsUnique_isSteadyState_surfer (w := ofLinks links) (τ := 0.15)
-    (fun α β => by rw [ofLinks_eq]; positivity) (by norm_num) (by norm_num)
-    (t := uniform (Fin 16)) (fun α => uniform_nonneg α) (sum_uniform)).unique hp h.isSteadyState
+  have := (surfer_isPrimitive (w := ofLinks links) (τ := 0.15)
+    (fun α β => by rw [ofLinks_eq]; positivity) (by norm_num) (by norm_num)).2.unique hp
+    h.isSteadyState
   rw [this]
   field_simp
 

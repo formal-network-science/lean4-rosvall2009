@@ -82,7 +82,7 @@ theorem card_quotient_lt {M M' : Setoid V} (h : M ≤ M') (hne : M' ≠ M) :
   · refine le_antisymm (fun α β hαβ => ?_) h
     exact Quotient.exact (inj (a₁ := ⟦α⟧) (a₂ := ⟦β⟧) (Quotient.sound hαβ))
 
-/-- **Section 5** (`sec5:core`): the hierarchical rebuilding stops. On a network of `n` nodes,
+/-- **Section 5** (`sec5:levels`): the hierarchical rebuilding stops. On a network of `n` nodes,
 nothing changes from the level `n - 1` on, whatever the orders and the choices. -/
 theorem levels_stop {H : ℕ → Setoid V} (hH : ∀ k, Level F (H k) (H (k + 1))) {k : ℕ}
     (hk : Fintype.card V ≤ k + 1) : H (k + 1) = H k := by

@@ -10,8 +10,8 @@ public import Mathlib.Tactic.FieldSimp
 Delvenne, Yaliraki and Barahona, *Stability of graph communities across time scales* (2010): on an
 undirected network, modularity is the clustered autocovariance of the random walk at time one,
 `trace (Hᵀ (Π M - π πᵀ) H)`, where `Π` is the diagonal matrix of the stationary distribution
-`π_α = d_α / 2m`, `M_αβ = A_αβ / d_α` are the transition probabilities, and `H` is the indicator matrix
-of the partition. -/
+`π_α = d_α / 2m`, `M_αβ = A_αβ / d_α` are the transition probabilities, and `H` is the indicator
+matrix of the partition. -/
 
 public section
 
@@ -29,7 +29,8 @@ probabilities. -/
   ∑ i, ∑ α with c α = i, ∑ β with c β = i, (π α * M α β - π α * π β)
 
 /-- For an undirected network with adjacency matrix `A`, degrees `d` and `2m = ∑ d`, the
-autocovariance at time one is the modularity `∑_i ∑_{α, β ∈ i} (A_αβ - d_α d_β / 2m) / 2m`. -/
+autocovariance at time one (`sec4:delvenne`) is the modularity
+`∑_i ∑_{α, β ∈ i} (A_αβ - d_α d_β / 2m) / 2m`. -/
 theorem autocovariance_one_eq {A : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ A α β) (c : V → ι) :
     autocovariance (fun α => (∑ β, A α β) / ∑ γ, ∑ δ, A γ δ) (fun α β => A α β / ∑ γ, A α γ) c =
       ∑ i, ∑ α with c α = i, ∑ β with c β = i,

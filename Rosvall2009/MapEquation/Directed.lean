@@ -73,8 +73,9 @@ theorem surfer_pos (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ) (hτ' : τ
   exact add_pos_of_nonneg_of_pos (mul_nonneg (by linarith)
     (outlinks_nonneg nonneg (fun γ => (ht γ).le) α β)) (mul_pos hτ (ht β))
 
-/-- **Section 3.2** (`sec3.2:unique`): the random surfer with uniform teleportation is an irreducible
-and aperiodic Markov chain, and it has a unique steady state, by the Perron–Frobenius theorem. -/
+/-- **Section 3.2** (`sec3.2:unique`): the random surfer with uniform teleportation is an
+irreducible and aperiodic Markov chain, and it has a unique steady state, by the Perron–Frobenius
+theorem. -/
 theorem surfer_isPrimitive [DecidableEq V] [Nonempty V] (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ)
     (hτ' : τ ≤ 1) :
     (surfer τ (uniform V) w).IsPrimitive ∧ ∃! p, IsSteadyState (surfer τ (uniform V) w) p := by
@@ -101,8 +102,8 @@ theorem sum_abs_vecMul_surfer_le (nonneg : ∀ α β, 0 ≤ w α β) (hτ' : τ 
     (fun α β => mul_nonneg (by linarith) (outlinks_nonneg nonneg ht α β))
     (fun α => by rw [← mul_sum, sum_outlinks w sum_t, mul_one]) z
 
-/-- **Section 3.2** (`sec3.2:unique-nonuniform`): the random surfer has a unique steady state for all
-teleportation weights `t`. Some of them may be zero; the proof is the contraction of
+/-- **Section 3.2** (`sec3.2:unique-nonuniform`): the random surfer has a unique steady state for
+all teleportation weights `t`. Some of them may be zero; the proof is the contraction of
 `sum_abs_vecMul_surfer_le`. -/
 theorem existsUnique_isSteadyState_surfer (nonneg : ∀ α β, 0 ≤ w α β) (hτ : 0 < τ) (hτ' : τ ≤ 1)
     (ht : ∀ α, 0 ≤ t α) (sum_t : ∑ α, t α = 1) : ∃! p, IsSteadyState (surfer τ t w) p := by
@@ -124,9 +125,37 @@ theorem existsUnique_isSteadyState_surfer (nonneg : ∀ α β, 0 ≤ w α β) (h
   exact sub_eq_zero.1 (abs_eq_zero.1
     ((sum_eq_zero_iff_of_nonneg fun _ _ => abs_nonneg _).1 h1 α (mem_univ α)))
 
+/-- The exit probability of a module of the random surfer: each node `α` teleports the fraction
+`τ ∑_{β ∉ i} t_β` of its weight `p_α` to the nodes outside of its module, and guides the fraction
+`(1 - τ) ∑_{β ∉ i} w_αβ` along its links. -/
+theorem exitRate_surfer [DecidableEq ι] (w : V → V → ℝ) (τ : ℝ) (p : V → ℝ) (c : V → ι) (i : ι) :
+    exitRate (stepRate (surfer τ t w) p) c i =
+      τ * (∑ β with c β ≠ i, t β) * ∑ α with c α = i, p α +
+        (1 - τ) * ∑ α with c α = i, ∑ β with c β ≠ i, p α * outlinks w t α β := by
+  rw [exitRate]
+  simp only [mul_sum, sum_mul]
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun α _ => ?_
+  rw [← sum_add_distrib]
+  exact sum_congr rfl fun β _ => by rw [stepRate, surfer_eq]; ring
+
+/-- **Equation (6)** (`q_jump`): the exit probability of a module with `n_i` of the `n` nodes,
+under uniform teleportation. Of the teleported weight, the fraction `(n - n_i) / n` leaves the
+module. -/
+theorem equation6 [DecidableEq ι] (w : V → V → ℝ) (τ : ℝ) (p : V → ℝ) (c : V → ι) (i : ι) :
+    exitRate (stepRate (surfer τ (uniform V) w) p) c i =
+      τ * ((Fintype.card V - #{α | c α = i}) / Fintype.card V) * ∑ α with c α = i, p α +
+        (1 - τ) * ∑ α with c α = i, ∑ β with c β ≠ i, p α * outlinks w (uniform V) α β := by
+  have h : ∑ β with c β ≠ i, uniform V β = (Fintype.card V - #{α | c α = i}) / Fintype.card V := by
+    have hn : (Fintype.card V : ℝ) - #{α | c α = i} = #{α | c α ≠ i} := by
+      rw [← card_univ, ← card_filter_add_card_filter_not (s := univ) (c · = i), Nat.cast_add,
+        add_sub_cancel_left]
+    rw [hn]
+    simp only [uniform, sum_const, nsmul_eq_mul, mul_one_div]
+  rw [exitRate_surfer, h]
+
 /-- **Equation (7)** (`eq:exit-nonuniform`): the exit probability of a module with the teleportation
-weights `t`. Every node teleports a fraction `τ (1 - ∑_{α ∈ i} t_α)` of its weight to nodes outside
-its module and guides the fraction `(1 - τ) ∑_{β ∉ i} w_αβ` along its links. -/
+weights `t`. Of the teleported weight, the fraction `1 - ∑_{α ∈ i} t_α` leaves the module. -/
 theorem equation7 [DecidableEq ι] (w : V → V → ℝ) (τ : ℝ) (sum_t : ∑ α, t α = 1) (p : V → ℝ)
     (c : V → ι) (i : ι) :
     exitRate (stepRate (surfer τ t w) p) c i =
@@ -135,24 +164,6 @@ theorem equation7 [DecidableEq ι] (w : V → V → ℝ) (τ : ℝ) (sum_t : ∑
   have h : ∑ β with c β ≠ i, t β = 1 - ∑ α with c α = i, t α := by
     rw [← sum_t, ← sum_filter_add_sum_filter_not univ (c · = i)]
     ring
-  rw [exitRate, ← h]
-  simp only [mul_sum, sum_mul]
-  rw [← sum_add_distrib]
-  refine sum_congr rfl fun α _ => ?_
-  rw [← sum_add_distrib]
-  exact sum_congr rfl fun β _ => by rw [stepRate, surfer_eq]; ring
-
-/-- **Equation (6)** (`eq:exit`): the exit probability of a module with `n_i` of the `n` nodes, under
-uniform teleportation. -/
-theorem equation6 [DecidableEq ι] (w : V → V → ℝ) (τ : ℝ) (p : V → ℝ) (c : V → ι) (i : ι) :
-    exitRate (stepRate (surfer τ (uniform V) w) p) c i =
-      τ * ((Fintype.card V - #{α | c α = i}) / Fintype.card V) * ∑ α with c α = i, p α +
-        (1 - τ) * ∑ α with c α = i, ∑ β with c β ≠ i, p α * outlinks w (uniform V) α β := by
-  rcases isEmpty_or_nonempty V with h | h
-  · simp [exitRate, univ_eq_empty]
-  · rw [equation7 w τ sum_uniform p c i]
-    have hn : (Fintype.card V : ℝ) ≠ 0 := by positivity
-    simp only [uniform, sum_const, nsmul_eq_mul]
-    field_simp
+  rw [exitRate_surfer, h]
 
 end Rosvall2009

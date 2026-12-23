@@ -70,7 +70,7 @@ theorem mul_moduleEntropy {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → 
     field_simp
     ring
 
-/-- **Equation (4)** (`eq:expanded`), the expanded form of the map equation: the terms of the exits
+/-- **Equation (4)** (`map5b`), the expanded form of the map equation: the terms of the exits
 in Eqs. (2) and (3) are equal, and those of the nodes do not depend on the partition. -/
 theorem equation4 {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i) (c : V → ι) :
     mapEquation p q c =

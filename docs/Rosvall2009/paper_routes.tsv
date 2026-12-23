@@ -1,0 +1,58 @@
+# label	environment	proved	cited statements
+# The paper has no theorem environments, and numbers its equations and its figures only: every row is
+# written by hand from the TeX source. The labels fig1, map5b (Eq. (4)) and q_jump (Eq. (6)) are the
+# paper's; the others name an equation (eq:<name>), a claim about a figure (fig<k>:<name>), or a claim
+# made in running text (sec<k>:<name>). Each is in the docstring of its Lean result. A row lists the
+# results that the paper's argument for the claim uses. Where the paper gives no argument (the values
+# of the figures, the optimal partitions), it lists the results that the paper presents as the way to
+# compute them.
+# Environments: `cited` is a result that the paper takes from its references; `correction` is a claim
+# that is false as printed, or true only with a restriction, with the Lean result that shows it;
+# `addition` is a result that the paper does not state.
+sec2:huffman	cited	0	
+sec3:shannon	cited	0	
+sec4:delvenne	cited	0	
+fig1	claim	1	
+sec2:prefix-free	claim	1	
+sec2:uniform	claim	1	
+sec2:shorter	claim	1	
+sec2:decode	claim	1	
+sec2:enter-exit	claim	1	
+sec2:mean-length	claim	1	sec2:enter-exit
+fig2:one-module	claim	1	sec2:huffman,sec3.1:visit
+fig2:prefix	claim	1	
+fig2:four-modules	claim	1	sec3.1:visit
+fig2:singletons	claim	1	fig2:one-module,sec2:huffman,sec3.1:visit
+fig2:optimal	claim	1	sec2:huffman,sec3.1:visit
+fig2:shannon-optimal	claim	1	map5b,sec3.1:visit
+fig2:index-mono	claim	1	
+sec3:limit	claim	1	sec3:shannon
+sec3:switch	claim	1	
+map5b	equation	1	
+sec3:independent	claim	1	map5b
+sec3.1:visit	claim	1	
+eq:undirected	equation	1	map5b,sec3.1:visit
+sec3.2:unique	claim	1	
+sec3.2:unique-nonuniform	claim	1	
+sec3.2:power	claim	1	sec3.2:unique
+q_jump	equation	1	
+eq:exit-nonuniform	equation	1	
+fig3:networks	claim	1	
+fig3:modularity	claim	1	
+fig3:flow	claim	1	map5b,sec3.2:unique
+fig3:source-sink	claim	1	map5b,sec3.2:unique
+sec4:flow-between	claim	1	sec3.2:unique
+sec4:one-step	claim	1	sec4:delvenne
+sec5:core	claim	1	sec5:levels
+sec5:rebuild	claim	1	sec3:independent
+sec5:joint	claim	1	sec5:rebuild
+sec5:levels	claim	1	sec5:joint
+sec5:extensions	claim	1	sec5:core,sec5:rebuild
+sec5:repeat	claim	1	sec5:extensions
+sec5:improve	claim	1	map5b
+sec3.2:trap	cited	0	
+fig1:prefix	correction	0	
+sec2:shorter-huffman	correction	0	
+fig2:module-monotone	correction	0	
+sec4:one-module	correction	0	
+sec4:entropy-rate	addition	0	

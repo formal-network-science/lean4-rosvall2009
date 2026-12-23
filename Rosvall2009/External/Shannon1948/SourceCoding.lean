@@ -6,9 +6,9 @@ public import Rosvall2009.Basic.MulLogb
 /-! # Shannon 1948: the noiseless coding of a random variable, symbol by symbol
 
 C. E. Shannon, *A mathematical theory of communication*, Bell Syst. Tech. J. 27 (1948), 379-423,
-Section 9. The mean length of the codewords that describe the states of a random variable is at least
-its entropy, and some code comes within one bit of it. The proofs go through Kraft's inequality and
-Gibbs' inequality, and through codewords of the lengths `⌈-log₂ p⌉`. -/
+Section 9. The mean length of the codewords that describe the states of a random variable is at
+least its entropy, and some code comes within one bit of it. The proofs go through Kraft's
+inequality and Gibbs' inequality, and through codewords of the lengths `⌈-log₂ p⌉`. -/
 
 public section
 
@@ -18,8 +18,8 @@ namespace External.Shannon1948
 
 variable {σ : Type*} [Fintype σ]
 
-/-- The mean length of a code whose lengths satisfy Kraft's inequality, for weights `p` of any
-sum. -/
+/-- The mean length of a code whose lengths satisfy Kraft's inequality (`sec3:shannon`), for weights
+`p` of any sum. -/
 theorem mul_logb_sub_le_sum_mul_length {p : σ → ℝ} (nonneg : ∀ s, 0 ≤ p s) {n : σ → ℕ}
     (kraft : ∑ s, (1 / 2 : ℝ) ^ n s ≤ 1) :
     (∑ s, p s) * logb 2 (∑ s, p s) - ∑ s, p s * logb 2 (p s) ≤ ∑ s, p s * n s := by
@@ -49,9 +49,9 @@ theorem entropy_le_sum_mul_length {p : σ → ℝ} (nonneg : ∀ s, 0 ≤ p s) (
   rw [sum_eq, logb_one, mul_zero, zero_sub] at h
   exact h
 
-/-- Lengths that satisfy Kraft's inequality and exceed the entropy by at most one bit, for weights of
-sum `S`: `⌈log₂ (S / p)⌉` for the names of positive weight. When these use up Kraft's sum and other
-names are left, one of them grows by one bit to make room. -/
+/-- Lengths that satisfy Kraft's inequality and exceed the entropy by at most one bit
+(`sec3:shannon`), for weights of sum `S`: `⌈log₂ (S / p)⌉` for the names of positive weight. When
+these use up Kraft's sum and other names are left, one of them grows by one bit to make room. -/
 theorem exists_sum_mul_length_le {p : σ → ℝ} (nonneg : ∀ s, 0 ≤ p s) :
     ∃ w : σ → List Bool, (∀ a b, w a <+: w b → a = b) ∧ ∑ s, p s * (w s).length ≤
       (∑ s, p s) * logb 2 (∑ s, p s) - ∑ s, p s * logb 2 (p s) + ∑ s, p s := by

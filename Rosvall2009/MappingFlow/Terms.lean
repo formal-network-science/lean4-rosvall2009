@@ -89,7 +89,7 @@ def longerDegree : Fin 4 → ℕ := ![3, 9, 3, 7]
 def longerModules : Fin 4 → Fin 2 := ![0, 0, 1, 1]
 
 /-- The codewords locating a node in its module need not be shorter than those of a global code
-(`sec2:shorter`): on some network, a codebook of least mean length for a module gives a node a
+(`sec2:shorter-huffman`): on some network, a codebook of least mean length for a module gives a node a
 longer codeword than a single codebook of least mean length for all the nodes. The module codebook
 also has a codeword for the exit, which can take the short codeword. The codewords of the lengths
 `-log p` of the map equation are never longer (`moduleVisit_add_exitRate_le_one`), nor are those of

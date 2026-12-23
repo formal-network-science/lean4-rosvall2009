@@ -1,0 +1,4 @@
+# label	±other	reason
+sec2:shorter	+sec2:enter-exit	the paper's reason, that a region has fewer locations, leaves out the exit codeword; that the codebook of a module is used at a rate of at most 1 follows from the rate of entering being that of exiting
+fig2:optimal	+sec3:shannon	the paper gives no argument for the optimality over all partitions; the search over sets of nodes is pruned with the entropy bound, and Huffman's algorithm settles the sets that remain
+eq:undirected	-sec3.1:visit	stated for the relative weights as visit rates, whether or not the network is connected; that these are the visit frequencies on a connected network is sec3.1:visit

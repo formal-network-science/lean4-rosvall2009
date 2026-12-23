@@ -100,9 +100,9 @@ theorem exists_sourceSink_codelength_lt :
         codelength (surfer 0.15 (uniform (Fin 96)) (ofLinks links)) p c <
           codelength (surfer 0.15 (uniform (Fin 96)) (ofLinks links)) p (fun _ => ()) := by
   refine ⟨disjointLinks, isSourceSink, pairs, fun p hp => ?_⟩
-  have hp' := (existsUnique_isSteadyState_surfer (w := ofLinks disjointLinks) (τ := 0.15)
-    (fun α β => by rw [ofLinks_eq_link]; positivity) (by norm_num) (by norm_num)
-    (t := uniform (Fin 96)) (fun α => uniform_nonneg α) sum_uniform).unique hp isSteadyState
+  have hp' := (surfer_isPrimitive (w := ofLinks disjointLinks) (τ := 0.15)
+    (fun α β => by rw [ofLinks_eq_link]; positivity) (by norm_num) (by norm_num)).2.unique hp
+    isSteadyState
   have hd (α : Fin 96) : ((262656 : ℕ) : ℝ) * p α = visit α := by
     rw [hp']; push_cast; field_simp
   have hf (α β : Fin 96) : ((262656 : ℕ) : ℝ) *

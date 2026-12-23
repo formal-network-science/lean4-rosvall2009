@@ -232,7 +232,8 @@ def mergeCost : ℕ → List ℕ → ℕ
   | n + 1, a :: b :: l => a + b + mergeCost n (insertWeight (a + b) l)
   | _, _ => 0
 
-/-- The merges bound the mean length from below, for all lengths that satisfy Kraft's inequality. -/
+/-- The merges of the algorithm bound the mean length from below (`sec2:huffman`), for all lengths
+that satisfy Kraft's inequality. -/
 theorem mergeCost_le_cost : ∀ (n : ℕ) (l : List ℕ), l.Pairwise (· ≤ ·) → ∀ M : Multiset (ℝ × ℕ),
     M.map Prod.fst = (↑(l.map (Nat.cast : ℕ → ℝ)) : Multiset ℝ) → kraft M ≤ 1 →
       (mergeCost n l : ℝ) ≤ cost M := by
