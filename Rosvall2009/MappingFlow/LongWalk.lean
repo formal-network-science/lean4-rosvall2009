@@ -81,6 +81,7 @@ theorem length_describeFrom (c : V → ι) (index : ι → List Bool)
     congr 2
     split_ifs <;> simp
 
+omit [DecidableEq V] in
 /-- The mean of the bits of a step under the rates of the steps. -/
 theorem sum_stepRate_mul_stepBits [Fintype ι] {P : Matrix V V ℝ} (hP : ∀ α, ∑ β, P α β = 1)
     {p : V → ℝ} (hp : IsSteadyState P p) (c : V → ι) (index : ι → List Bool)

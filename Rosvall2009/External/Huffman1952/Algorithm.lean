@@ -102,8 +102,8 @@ private theorem Step.names_eq {p : σ → ℝ} {F F' : Multiset (CodeTree σ)} (
     ← Multiset.coe_add, add_assoc]
 
 /-- The merges of a run bound the mean length of every code of the names. -/
-private theorem inner_sub_le {p : σ → ℝ} (hp : ∀ s, 0 ≤ p s) {F : Multiset (CodeTree σ)} {t : CodeTree σ}
-    (h : Relation.ReflTransGen (Step p) F {t}) : ∀ M : Multiset (ℝ × ℕ),
+private theorem inner_sub_le {p : σ → ℝ} (hp : ∀ s, 0 ≤ p s) {F : Multiset (CodeTree σ)}
+    {t : CodeTree σ} (h : Relation.ReflTransGen (Step p) F {t}) : ∀ M : Multiset (ℝ × ℕ),
       M.map Prod.fst = F.map (weight p) → kraft M ≤ 1 →
       t.inner p - (F.map (inner p)).sum ≤ cost M := by
   induction h using Relation.ReflTransGen.head_induction_on with
@@ -215,10 +215,21 @@ theorem exists_isHuffmanCode [Nonempty σ] (p : σ → ℝ) : ∃ w, IsHuffmanCo
 
 omit [Fintype σ]
 
+/-- Insertion of a weight in an increasing list. -/
+def insertWeight (a : ℕ) : List ℕ → List ℕ
+  | [] => [a]
+  | b :: l => if a ≤ b then a :: b :: l else b :: insertWeight a l
+
+theorem insertWeight_eq (a : ℕ) (l : List ℕ) :
+    insertWeight a l = l.orderedInsert (· ≤ ·) a := by
+  induction l with
+  | nil => simp [insertWeight]
+  | cons b l ih => rw [insertWeight, List.orderedInsert_cons, ih]
+
 /-- The sum of the weights of the merges of Huffman's algorithm, for an increasing list of weights;
 `n` bounds the number of merges. -/
 def mergeCost : ℕ → List ℕ → ℕ
-  | n + 1, a :: b :: l => a + b + mergeCost n (l.orderedInsert (· ≤ ·) (a + b))
+  | n + 1, a :: b :: l => a + b + mergeCost n (insertWeight (a + b) l)
   | _, _ => 0
 
 /-- The merges bound the mean length from below, for all lengths that satisfy Kraft's inequality. -/
@@ -246,7 +257,7 @@ theorem mergeCost_le_cost : ∀ (n : ℕ) (l : List ℕ), l.Pairwise (· ≤ ·)
       have := ih (l.orderedInsert (· ≤ ·) (a + b)) (hl.2.2.orderedInsert (a + b) l) M' (by
         rw [hM', Multiset.cons_coe, Multiset.coe_eq_coe, ← Nat.cast_add, ← List.map_cons]
         exact ((List.perm_orderedInsert _ _ _).map _).symm) hk'
-      rw [mergeCost]
+      rw [mergeCost, insertWeight_eq]
       push_cast
       linarith
 
