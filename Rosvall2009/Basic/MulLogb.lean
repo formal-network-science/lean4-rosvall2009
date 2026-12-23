@@ -50,19 +50,17 @@ theorem div_mul_logb_div {x c : ℝ} (hc : c ≠ 0) :
   · simp
   · rw [logb_div hx hc]; ring
 
-/-- `x log₂ x` is superadditive. -/
-theorem mul_logb_add_mul_logb_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    x * logb 2 x + y * logb 2 y ≤ (x + y) * logb 2 (x + y) := by
-  have key {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : a * logb 2 a ≤ a * logb 2 (a + b) := by
-    rcases ha.eq_or_lt with rfl | ha
-    · simp
-    · gcongr
-      · exact one_lt_two
-      · linarith
-  have h1 := key hx hy
-  have h2 := key hy hx
-  rw [add_comm y x] at h2
-  linarith
+/-- `x log₂ x` is superadditive on nonnegative numbers. -/
+theorem sum_mul_logb_le_mul_logb_sum {ι : Type*} {s : Finset ι} {x : ι → ℝ}
+    (hx : ∀ i ∈ s, 0 ≤ x i) :
+    ∑ i ∈ s, x i * logb 2 (x i) ≤ (∑ i ∈ s, x i) * logb 2 (∑ i ∈ s, x i) := by
+  rw [sum_mul]
+  refine sum_le_sum fun i hi => ?_
+  rcases (hx i hi).eq_or_lt with h | h
+  · simp [← h]
+  · gcongr
+    · exact one_lt_two
+    · exact single_le_sum (f := x) hx hi
 
 /-- **Gibbs' inequality**, for nonnegative weights `p` and `r` with `∑ r ≤ ∑ p`. -/
 theorem sum_mul_logb_le_sum_mul_logb_self {ι : Type*} {s : Finset ι} {p r : ι → ℝ}
