@@ -32,14 +32,16 @@ How it was made:
 - A third sub-agent checked the report against the paper, the Lean code and the literature. It found a claim
   of the paper that the report had missed, on lists of distant locations, a condition left out of the
   account of the trapped surfer, a theorem left out of the dependency table, and errors in the account of
-  earlier work. The main session proved the counterexample and corrected the report.
+  earlier work. The main session proved the counterexample and corrected the report. The sub-agent checked
+  the result, and asked for corrections of wording, which the main session made.
 - The main session ran the audit of the axioms, the route check and Comparator, and wrote the documents.
 
 Figures, from the start, 2026-12-23 09:01 (UTC−08:00), to the commit that completes [`REPORT.md`](REPORT.md),
-2026-12-23 10:50 (UTC−08:00), from the session transcript:
+2026-12-23 10:57 (UTC−08:00), from the session transcript:
 
-- elapsed time: 1.83 h;
-- sub-agents: 3, one at a time, 0.4 h of work in all;
-- sub-agents: 125 tool calls; tokens: 0.15M output, 0.72M input, 9M cache reads;
-- main session: 359 tool calls; tokens: 0.67M output, 1.91M input, 60M cache reads;
-- model calls: `claude-opus-5-6`, 265 by the main session and 55 by the sub-agents.
+- elapsed time: 1.94 h;
+- sub-agents: 4, at most 2 running at once, one of them resumed once, 0.4 h of work in all. One of the four
+  was not finished at that time, and did not work on this repository;
+- sub-agents: 142 tool calls; tokens: 0.16M output, 1.06M input, 10M cache reads;
+- main session: 379 tool calls; tokens: 0.70M output, 1.98M input, 65M cache reads;
+- model calls: `claude-opus-5-6`, 283 by the main session and 61 by the sub-agents.

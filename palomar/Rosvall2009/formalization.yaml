@@ -143,7 +143,7 @@ automation:
         a main session that wrote the inventory, the statements, the proofs and the documents, and
         sub-agents of the same model that checked the statements, the proofs and the report.
       cost:
-        wall_time: "1.83 h"
+        wall_time: "1.94 h"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
