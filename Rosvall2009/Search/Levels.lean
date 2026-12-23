@@ -8,7 +8,8 @@ public import Rosvall2009.Search.LocalMoving
 The levels of the hierarchical rebuilding only merge modules and decrease the map equation
 (`level_cases`), so that they stop (`levels_stop`), and the core algorithm has a result
 (`exists_coreAlgorithm`). The submodule movements and the single-node movements decrease the map
-equation or change nothing (`movements_cases`). -/
+equation or change nothing (`movements_cases`), so that their repetition stops too
+(`movements_stop`). -/
 
 public section
 
@@ -17,8 +18,8 @@ namespace Rosvall2009
 variable {V : Type*} [Fintype V] {F : Flow V}
 
 open scoped Classical in
-/-- The map equation of a partition of the modules of `M`, on the rebuilt network and on the original
-one. -/
+/-- The map equation of a partition of the modules of `M`, on the rebuilt network and on the
+original one. -/
 theorem lengthOf_ker_sub (visit : ∀ α, 0 ≤ F.visit α) (step : ∀ α β, 0 ≤ F.step α β) (M : Setoid V)
     (c c' : Quotient M → Quotient M) :
     F.lengthOf (Setoid.ker fun α => c' ⟦α⟧) - F.lengthOf (Setoid.ker fun α => c ⟦α⟧) =
@@ -81,8 +82,8 @@ theorem card_quotient_lt {M M' : Setoid V} (h : M ≤ M') (hne : M' ≠ M) :
   · refine le_antisymm (fun α β hαβ => ?_) h
     exact Quotient.exact (inj (a₁ := ⟦α⟧) (a₂ := ⟦β⟧) (Quotient.sound hαβ))
 
-/-- **Section 5** (`sec5:core`): the hierarchical rebuilding stops. On a network of `n` nodes, nothing
-changes from the level `n - 1` on, whatever the orders and the choices. -/
+/-- **Section 5** (`sec5:core`): the hierarchical rebuilding stops. On a network of `n` nodes,
+nothing changes from the level `n - 1` on, whatever the orders and the choices. -/
 theorem levels_stop {H : ℕ → Setoid V} (hH : ∀ k, Level F (H k) (H (k + 1))) {k : ℕ}
     (hk : Fintype.card V ≤ k + 1) : H (k + 1) = H k := by
   classical
@@ -175,5 +176,24 @@ theorem movements_cases {S M : Setoid V} (hS : S ≤ M) : (∃ M', Movements F S
       rcases h₂ with rfl | h₂
       · exact .inr h₁
       · exact .inr (h₂.trans h₁)
+
+/-- **Section 5** (`sec5:repeat`): the extensions, repeated as long as the clustering is improved,
+stop: after some number of repetitions nothing changes, whatever the submodules, the orders and the
+choices. -/
+theorem movements_stop {H : ℕ → Setoid V} (hH : ∀ k, ∃ S, Movements F S (H k) (H (k + 1))) :
+    ∃ T, ∀ t ≥ T, H t = H T := by
+  have : Finite (Setoid V) := .of_injective (fun M : Setoid V => M.r) fun _ _ h =>
+    Setoid.ext fun α β => iff_of_eq (congrFun₂ h α β)
+  obtain ⟨_, ⟨T, rfl⟩, hT⟩ := Set.exists_min_image (Set.range fun k => H k) F.lengthOf
+    (Set.toFinite _) ⟨_, 0, rfl⟩
+  refine ⟨T, fun t ht => ?_⟩
+  induction t, ht using Nat.le_induction with
+  | base => rfl
+  | succ t _ ih =>
+    obtain ⟨S, hS⟩ := hH t
+    rcases (movements_cases visit step hS.1).2 _ hS with h | h
+    · exact h.trans ih
+    · rw [ih] at h
+      exact absurd (hT _ ⟨t + 1, rfl⟩) (not_le.2 h)
 
 end Rosvall2009
