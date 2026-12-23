@@ -87,7 +87,8 @@ variable {V ι σ Ω : Type*}
 prefix of the codeword of another name. -/
 def IsPrefixCode (w : σ → List Bool) : Prop := ∀ a b, w a <+: w b → a = b
 
-/-- The names of the codebook of the module `i`: its nodes, and the exit (`none`). -/
+/-- The names of the codebook of the module `i`: its nodes, and the exit (`none`). Each module has
+an exit codeword, used at the rate `q_i`, also when the walker never exits it. -/
 abbrev ModuleName (c : V → ι) (i : ι) : Type _ := Option {α // c α = i}
 
 variable [DecidableEq ι]
@@ -140,7 +141,8 @@ variable {V ι : Type*} [Fintype V]
 
 /-- The links of a network drawn at random from a node in proportion to their weights: `w_αβ`
 divided by the total weight of the links that leave `α`. From a node without outgoing links the
-walker teleports, so its row is the distribution `t` of the teleportation. Each row has sum one. -/
+walker teleports, so its row is the distribution `t` of the teleportation: with weights `0` there,
+Eqs. (6) and (7) would fail at such a node. Each row has sum one. -/
 noncomputable def outlinks (w : V → V → ℝ) (t : V → ℝ) (α β : V) : ℝ :=
   open scoped Classical in if ∑ γ, w α γ = 0 then t β else w α β / ∑ γ, w α γ
 
@@ -269,7 +271,8 @@ open scoped Classical in
 /-- The two extensions of the core algorithm, from the partition `M` to `M'`. The partition `S`
 divides the modules of `M` into submodules; in the single-node movements they are the nodes. The
 submodules are moved back to their modules, so that they form the partition `M`, and the algorithm
-is applied again with the submodules freely movable between the modules. -/
+is applied again with the submodules freely movable between the modules. Any `S` that divides the
+modules is allowed, in particular the submodules that the algorithm finds in each module. -/
 def Movements (F : Flow V) (S M M' : Setoid V) : Prop :=
   S ≤ M ∧ ∃ c c' : Quotient S → Quotient S, (Setoid.ker fun α => c ⟦α⟧) = M ∧
     LocalMoving (F.rebuild S) c c' ∧ Rebuilding F (Setoid.ker fun α => c' ⟦α⟧) M'

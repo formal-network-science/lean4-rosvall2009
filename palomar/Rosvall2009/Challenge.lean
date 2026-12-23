@@ -19,10 +19,11 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
 
 - A network has finitely many nodes and a matrix `w` of real weights, `w α β` for the link from `α`
   to `β`. A partition into modules is a labelling `c` of the nodes. A label that no node has is an
-  empty module, which contributes `0` everywhere.
+  empty module, which contributes `0` to the map equation.
 - Logarithms are in base 2, with `0 log 0 = 0`, and division by zero is zero.
 - A codeword is a list of bits. A two-level code has an index codebook, with a codeword per module,
-  and a codebook per module, with a codeword per node of the module and one for the exit.
+  and a codebook per module, with a codeword per node of the module and one for the exit. The index
+  codeword of a module and its exit codeword are used at the rate `q_i`, which may be `0`.
 - `p` is a steady state of the walk: `L(M)` is `codelength P p c`, with the exit probabilities
   `q_i` that `P` and `p` determine.
 - The random surfer teleports from a node without outgoing links with probability `1`. In Eqs. (6)
@@ -39,6 +40,9 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
   in `314` and in `243` bits, the codebooks of Figs. 1 and 2, the mean lengths `4.53`, `3.09` and
   `6.53`, and the minimality of the four modules, among all partitions, for the Huffman codes and
   for the map equation. Two codebooks printed in Fig. 1(c) are not prefix-free; those of Fig. 2 are.
+  When a module is divided, the length for the transitions between modules does not decrease; the
+  length for the movements within modules, which the paper states to decrease with the number of
+  modules, can increase (`exists_module_term_lt`).
 - Section 3: Shannon's bound, the map equation as a lower bound of the mean length of every
   two-level description, Eqs. (4), (5), (6), (7), the visit rates of an undirected network, the
   unique steady state of the random surfer, the power iteration, and the trapping of the surfer as
@@ -51,8 +55,8 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
   the walk (`entropyRate_le_codelength`).
 - Section 5: the search algorithm stops, whatever the orders and the choices; the rebuilt network
   measures the same changes of the map equation; modules that are joined stay joined; each level and
-  each of the two extensions decreases the map equation or changes nothing, and the extensions can
-  improve on the core algorithm. -/
+  each of the two extensions decreases the map equation or changes nothing, the repetition of the
+  extensions stops, and the extensions can improve on the core algorithm. -/
 
 @[expose] public section
 
@@ -122,7 +126,8 @@ variable {V ι σ Ω : Type*}
 prefix of the codeword of another name. -/
 def IsPrefixCode (w : σ → List Bool) : Prop := ∀ a b, w a <+: w b → a = b
 
-/-- The names of the codebook of the module `i`: its nodes, and the exit (`none`). -/
+/-- The names of the codebook of the module `i`: its nodes, and the exit (`none`). Each module has
+an exit codeword, used at the rate `q_i`, also when the walker never exits it. -/
 abbrev ModuleName (c : V → ι) (i : ι) : Type _ := Option {α // c α = i}
 
 variable [DecidableEq ι]
@@ -175,7 +180,8 @@ variable {V ι : Type*} [Fintype V]
 
 /-- The links of a network drawn at random from a node in proportion to their weights: `w_αβ`
 divided by the total weight of the links that leave `α`. From a node without outgoing links the
-walker teleports, so its row is the distribution `t` of the teleportation. Each row has sum one. -/
+walker teleports, so its row is the distribution `t` of the teleportation: with weights `0` there,
+Eqs. (6) and (7) would fail at such a node. Each row has sum one. -/
 noncomputable def outlinks (w : V → V → ℝ) (t : V → ℝ) (α β : V) : ℝ :=
   open scoped Classical in if ∑ γ, w α γ = 0 then t β else w α β / ∑ γ, w α γ
 
@@ -304,7 +310,8 @@ open scoped Classical in
 /-- The two extensions of the core algorithm, from the partition `M` to `M'`. The partition `S`
 divides the modules of `M` into submodules; in the single-node movements they are the nodes. The
 submodules are moved back to their modules, so that they form the partition `M`, and the algorithm
-is applied again with the submodules freely movable between the modules. -/
+is applied again with the submodules freely movable between the modules. Any `S` that divides the
+modules is allowed, in particular the submodules that the algorithm finds in each module. -/
 def Movements (F : Flow V) (S M M' : Setoid V) : Prop :=
   S ≤ M ∧ ∃ c c' : Quotient S → Quotient S, (Setoid.ker fun α => c ⟦α⟧) = M ∧
     LocalMoving (F.rebuild S) c c' ∧ Rebuilding F (Setoid.ker fun α => c' ⟦α⟧) M'
@@ -439,7 +446,8 @@ theorem describe_injective [DecidableEq ι] {c : V → ι} {index : ι → List 
 
 /-- The average number of bits per step of the two-level description of a long walk: almost surely,
 the length of the description of `N` steps, divided by `N`, tends to the mean of the lengths of the
-codewords, weighted by the rates of their use. -/
+codewords, weighted by the rates of their use. The walk is irreducible, so that its steady state is
+unique and gives the visit frequencies of every trajectory. -/
 theorem tendsto_length_describe [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι]
     {P : Matrix V V ℝ} (hP : P ∈ Matrix.rowStochastic ℝ V) (irreducible : P.IsIrreducible)
     {p : V → ℝ} (hp : IsSteadyState P p) {Ω : Type*} [MeasurableSpace Ω] {ℙ : Measure Ω}
@@ -453,16 +461,25 @@ theorem sum_enter_eq_exitRate [Fintype V] [DecidableEq ι] {P : Matrix V V ℝ}
     (hP : ∀ α, ∑ β, P α β = 1) {p : V → ℝ} (hp : IsSteadyState P p) (c : V → ι) (i : ι) :
     ∑ α with c α ≠ i, ∑ β with c β = i, stepRate P p α β = exitRate (stepRate P p) c i := sorry
 
-/-- The codewords for the locations in a region are shorter than those of a global code: the module
-codebook is used at a rate of at most `1`, so that the length `-log (p_α / p_↻^i)` of the codeword
-of a node of the module `i` is at most the length `-log p_α` in a single codebook. -/
+/-- The codewords for the locations in a region are not longer than those of a global code, for the
+lengths of the map equation: the module codebook is used at a rate of at most `1`, so that the
+length `-log (p_α / p_↻^i)` for a node of the module `i` is at most the length `-log p_α` in a
+single codebook. For the Huffman codes of the sample network, `figure1` compares the codewords. -/
 theorem moduleVisit_add_exitRate_le_one [Fintype V] [DecidableEq ι] {P : Matrix V V ℝ}
     (hP : ∀ α β, 0 ≤ P α β) (hP' : ∀ α, ∑ β, P α β = 1) {p : V → ℝ} (hp : IsSteadyState P p)
     (c : V → ι) (i : ι) : moduleVisit p c i + exitRate (stepRate P p) c i ≤ 1 := sorry
 
-/-- **Figure 1**: the walk visits `71` nodes along links. The codebook of (b) is prefix-free, and
-describes the walk with the `314` bits of (b). The codebooks of (c) describe it with the `243` bits
-of (c), and give each node a shorter codeword. -/
+/-- In a uniform code for the `25` nodes each codeword is `⌈log 25⌉ = 5` bits long, the least
+possible, and the walk of Fig. 1 takes `71 ⋅ 5 = 355` bits. -/
+theorem uniform_code :
+    ⌈Real.logb 2 25⌉ = 5 ∧
+    (∀ (n : ℕ) (w : Fin 25 → List Bool), Function.Injective w → (∀ α, (w α).length = n) → 5 ≤ n) ∧
+    (∃ w : Fin 25 → List Bool, IsPrefixCode w ∧ ∀ α, (w α).length = 5) ∧
+    ∀ w : Fin 25 → List Bool, (∀ α, (w α).length = 5) → (sampleWalk.flatMap w).length = 355 := sorry
+
+/-- **Figure 1**: the walk visits `71` nodes along links, in `70` steps. The codebook of (b) is
+prefix-free, and describes the walk with the `314` bits of (b). The codebooks of (c) describe it
+with the `243` bits of (c), and give each node a shorter codeword. -/
 theorem figure1 :
     sampleWalk.length = 71 ∧ sampleWalk.IsChain (fun α β => sampleNetwork α β ≠ 0) ∧
     IsPrefixCode (fun α => bits (oneLevelWords α)) ∧
@@ -488,8 +505,9 @@ theorem figure2_codebooks :
     (∀ i, IsPrefixCode (moduleBooks exitWords nodeWords₂ i)) ∧
     ∀ α, (bits (nodeWords₂ α)).length = (bits (nodeWords α)).length := sorry
 
-/-- **Figure 2** (top): with a single codebook, the least mean length of a prefix-free code is
-`4.53` bits per step, and the codebook of Fig. 1(b) attains it. -/
+/-- **Figure 2** (top): with a single codebook for the nodes, without index and exit codewords, the
+least mean length of a prefix-free code is `4.53` bits per step, and the codebook of Fig. 1(b)
+attains it. -/
 theorem figure2_one_module {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
     ∑ α, p α * (bits (oneLevelWords α)).length = 1295 / 286 ∧
     |(1295 / 286 : ℝ) - 4.53| < 0.005 ∧
@@ -517,7 +535,8 @@ theorem figure2_optimal {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampl
   sorry
 
 /-- **Figure 2**, the partition with one module for each node: the least mean length is
-`6.53 = 4.53 + 2.00` bits per step. -/
+`6.53 = 4.53 + 2.00` bits per step, `4.53` for the index codebook and `2.00` for the module
+codebooks. -/
 theorem figure2_singletons {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
     IsLeast {L | ∃ (index : Fin 25 → List Bool) (book : (i : Fin 25) → ModuleName id i → List Bool),
       IsPrefixCode index ∧ (∀ i, IsPrefixCode (book i)) ∧
@@ -530,13 +549,24 @@ theorem sampleModules_minimal {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk
     codelength (linkWalk sampleNetwork) p sampleModules ≤ codelength (linkWalk sampleNetwork) p c :=
   sorry
 
-/-- The description length for module transitions increases with the number of modules: it does not
-decrease when the modules of a partition `c` are divided, `g` giving the module of `c` that contains
-a part. -/
+/-- The description length for module transitions increases with the number of modules: the term of
+the index codebook in the map equation does not decrease when modules are divided, `g` giving the
+module that contains a part. -/
 theorem index_term_mono {κ : Type*} [Fintype V] [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] {f : V → V → ℝ} (hf : ∀ α β, 0 ≤ f α β) (parts : V → κ) (g : κ → ι) :
     (∑ i, exitRate f (g ∘ parts) i) * indexEntropy (exitRate f (g ∘ parts)) ≤
       (∑ k, exitRate f parts k) * indexEntropy (exitRate f parts) := sorry
+
+/-- The description length for within-module movements can increase with the number of modules: on
+two linked nodes, the term of the module codebooks in the map equation is `1` bit per step with one
+module, and `2` bits per step with one module for each node. The paper states that this length
+decreases monotonically with the number of modules, on its sample network. -/
+theorem exists_module_term_lt : ∃ (w : Fin 2 → Fin 2 → ℝ) (p : Fin 2 → ℝ), (∀ α β, 0 ≤ w α β) ∧
+    (∀ α β, w α β = w β α) ∧ IsSteadyState (linkWalk w) p ∧
+    ∑ i, (moduleVisit p (fun _ => ()) i + exitRate (stepRate (linkWalk w) p) (fun _ => ()) i) *
+      moduleEntropy p (exitRate (stepRate (linkWalk w) p) fun _ => ()) (fun _ => ()) i = 1 ∧
+    ∑ i, (moduleVisit p id i + exitRate (stepRate (linkWalk w) p) id i) *
+      moduleEntropy p (exitRate (stepRate (linkWalk w) p) id) id i = 2 := sorry
 
 end MappingFlow
 
@@ -596,12 +626,14 @@ theorem equation5 {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β) {rel
         + ∑ i, (exit i + ∑ α with c α = i, rel α) *
           Real.logb 2 (exit i + ∑ α with c α = i, rel α) := sorry
 
-/-- The random surfer with uniform teleportation is an irreducible and aperiodic Markov chain: some
-power of its transition matrix is positive. -/
-theorem surfer_isPrimitive [DecidableEq V] {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β) {τ : ℝ}
-    (hτ : 0 < τ) (hτ' : τ ≤ 1) : (surfer τ (uniform V) w).IsPrimitive := sorry
+/-- The random surfer with uniform teleportation is an irreducible and aperiodic Markov chain, some
+power of its transition matrix being positive, and it has a unique steady state. -/
+theorem surfer_isPrimitive [DecidableEq V] [Nonempty V] {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β)
+    {τ : ℝ} (hτ : 0 < τ) (hτ' : τ ≤ 1) :
+    (surfer τ (uniform V) w).IsPrimitive ∧ ∃! p, IsSteadyState (surfer τ (uniform V) w) p := sorry
 
-/-- The random surfer has a unique steady state, for all teleportation weights `t`. -/
+/-- The random surfer has a unique steady state for all teleportation weights `t`, also when some of
+them are `0`. -/
 theorem existsUnique_isSteadyState_surfer {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β) {τ : ℝ}
     (hτ : 0 < τ) (hτ' : τ ≤ 1) {t : V → ℝ} (ht : ∀ α, 0 ≤ t α) (sum_t : ∑ α, t α = 1) :
     ∃! p, IsSteadyState (surfer τ t w) p := sorry
@@ -618,8 +650,9 @@ theorem powerStep_converges {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w �
       ∑ α, |(powerStep τ w)^[k + 1] (uniform V) α - p α| ≤ ε * (1 - τ) / τ := sorry
 
 /-- As `τ → 0`, the random surfer gets trapped in a cluster `C` that does not point back into the
-bulk of the network: when every node leads to `C` along the links, and no link leaves `C`, the visit
-frequencies of the nodes outside `C` tend to `0`. -/
+bulk of the network: when every node leads to `C` along the links, no link leaves `C`, and every
+node of `C` has a link, the visit frequencies of the nodes outside `C` tend to `0`. From a node of
+`C` without a link the surfer would teleport back into the bulk. -/
 theorem tendsto_trapped {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β) {C : Set V}
     (closed : ∀ α ∈ C, ∀ β ∉ C, w α β = 0) (outlink : ∀ α ∈ C, ∃ β, w α β ≠ 0)
     (reach : ∀ α, ∃ β ∈ C, Relation.ReflTransGen (fun x y => 0 < w x y) α β) {p : ℝ → V → ℝ}
@@ -628,14 +661,16 @@ theorem tendsto_trapped {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β
 
 omit [Fintype ι] in
 /-- **Equation (6)**: the exit probability of a module with `n_i` of the `n` nodes, under uniform
-teleportation. -/
+teleportation. The link weights are those of `outlinks`: normalized, and uniform for a node without
+outgoing links. -/
 theorem equation6 (w : V → V → ℝ) (τ : ℝ) (p : V → ℝ) (c : V → ι) (i : ι) :
     exitRate (stepRate (surfer τ (uniform V) w) p) c i =
       τ * ((Fintype.card V - #{α | c α = i}) / Fintype.card V) * ∑ α with c α = i, p α +
         (1 - τ) * ∑ α with c α = i, ∑ β with c β ≠ i, p α * outlinks w (uniform V) α β := sorry
 
 omit [Fintype ι] in
-/-- **Equation (7)**: the exit probability of a module with the teleportation weights `t`. -/
+/-- **Equation (7)**: the exit probability of a module with the teleportation weights `t`, which are
+also the link weights of a node without outgoing links. -/
 theorem equation7 (w : V → V → ℝ) (τ : ℝ) {t : V → ℝ} (sum_t : ∑ α, t α = 1) (p : V → ℝ)
     (c : V → ι) (i : ι) :
     exitRate (stepRate (surfer τ t w) p) c i =
@@ -651,14 +686,16 @@ section Comparison
 variable {V ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The two networks of **Figure 3** have `20` links, two of which point the other way in each of
-the four modules, and no other difference. The modules have equal total in- and out-weights. In the
-network of (c) and (d) no movement along the links is longer than one step. -/
+the four modules, and no other difference. The modules have equal weights inside, and equal total
+in- and out-weights. In the network of (c) and (d) no movement along the links is longer than one
+step. -/
 theorem figure3_networks :
     flowLinks.Nodup ∧ flowLinks.length = 20 ∧ sourceSinkLinks.Nodup ∧ sourceSinkLinks.length = 20 ∧
     (∀ i, #{e ∈ flowLinks.toFinset \ sourceSinkLinks.toFinset |
         fourModules e.1 = i ∧ fourModules e.2 = i ∧ e.swap ∈ sourceSinkLinks} = 2) ∧
     #(flowLinks.toFinset \ sourceSinkLinks.toFinset) = 8 ∧
     (∀ links ∈ [flowLinks, sourceSinkLinks], ∀ i,
+      ∑ α with fourModules α = i, ∑ β with fourModules β = i, ofLinks links α β = 4 ∧
       ∑ α with fourModules α = i, ∑ β, ofLinks links α β = 5 ∧
       ∑ β with fourModules β = i, ∑ α, ofLinks links α β = 5) ∧
     IsSourceSink (ofLinks sourceSinkLinks) := sorry
@@ -692,6 +729,18 @@ theorem figure3_sourceSink {p : Fin 16 → ℝ}
     ∀ c : Fin 16 → ι,
       codelength (surfer 0.15 (uniform (Fin 16)) (ofLinks sourceSinkLinks)) p (fun _ => ()) ≤
         codelength (surfer 0.15 (uniform (Fin 16)) (ofLinks sourceSinkLinks)) p c := sorry
+
+/-- In the network "flow" the walker switches between the four modules on fewer than one step in
+four; in the network "source-sink" it does so on more than one step in two, and the modules have a
+high flow between them. -/
+theorem figure3_flow_between :
+    (∀ p, IsSteadyState (surfer 0.15 (uniform (Fin 16)) (ofLinks flowLinks)) p →
+      ∑ i, exitRate (stepRate (surfer 0.15 (uniform (Fin 16)) (ofLinks flowLinks)) p) fourModules i
+        < 1 / 4) ∧
+    ∀ p, IsSteadyState (surfer 0.15 (uniform (Fin 16)) (ofLinks sourceSinkLinks)) p →
+      1 / 2 <
+        ∑ i, exitRate (stepRate (surfer 0.15 (uniform (Fin 16)) (ofLinks sourceSinkLinks)) p)
+          fourModules i := sorry
 
 /-- No partition brings the map equation below the entropy rate of the walk, the mean entropy of the
 next position given the current one. -/
@@ -731,6 +780,10 @@ section Search
 
 variable {V ι : Type*} [Fintype V]
 
+/-- What the search algorithm minimizes is the map equation of the walk. -/
+theorem length_ofWalk [Fintype ι] [DecidableEq ι] (P : Matrix V V ℝ) (p : V → ℝ)
+    (w : V → V → ℝ) (c : V → ι) : (Flow.ofWalk P p w).length c = codelength P p c := sorry
+
 /-- The turns of the nodes stop: for all orders there is a number of rounds after which no move
 decreases the map equation, whichever of several equal decreases is chosen. -/
 theorem localMoving_stops (F : Flow V) {orders : ℕ → List V} (h : ∀ t, IsOrder (orders t))
@@ -766,6 +819,21 @@ theorem exists_coreAlgorithm {F : Flow V} (visit : ∀ α, 0 ≤ F.visit α)
 theorem movements_cases {F : Flow V} (visit : ∀ α, 0 ≤ F.visit α) (step : ∀ α β, 0 ≤ F.step α β)
     {S M : Setoid V} (hS : S ≤ M) : (∃ M', Movements F S M M') ∧
       ∀ M', Movements F S M M' → M' = M ∨ F.lengthOf M' < F.lengthOf M := sorry
+
+/-- The extensions, repeated as long as the clustering is improved, stop: after some number of
+repetitions nothing changes, whatever the submodules, the orders and the choices. -/
+theorem movements_stop {F : Flow V} (visit : ∀ α, 0 ≤ F.visit α) (step : ∀ α β, 0 ≤ F.step α β)
+    {H : ℕ → Setoid V} (hH : ∀ k, ∃ S, Movements F S (H k) (H (k + 1))) :
+    ∃ T, ∀ t ≥ T, H t = H T := sorry
+
+/-- The extensions can improve on the core algorithm: on some undirected network, single-node
+movements applied to a result of the core algorithm decrease the map equation. -/
+theorem exists_movements_lt : ∃ (w : Fin 8 → Fin 8 → ℝ) (p : Fin 8 → ℝ), (∀ α β, 0 ≤ w α β) ∧
+    (∀ α β, w α β = w β α) ∧ IsSteadyState (linkWalk w) p ∧
+    ∃ M M', CoreAlgorithm (Flow.ofWalk (linkWalk w) p w) M ∧
+      Movements (Flow.ofWalk (linkWalk w) p w) ⊥ M M' ∧
+      (Flow.ofWalk (linkWalk w) p w).lengthOf M' < (Flow.ofWalk (linkWalk w) p w).lengthOf M :=
+  sorry
 
 end Search
 
