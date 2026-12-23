@@ -115,6 +115,32 @@ def within(visit, f, modules):
     return total / sum(visit)
 
 
+def codeword_lengths(weights, node):
+    """The lengths of the codeword of `node` in the prefix-free codes of least mean length."""
+    n, best, found = len(weights), huffman(weights), set()
+
+    def go(lengths):
+        if len(lengths) == n:
+            if (sum(F(1, 2 ** k) for k in lengths) <= 1
+                    and sum(w * k for w, k in zip(weights, lengths)) == best):
+                found.add(lengths[node])
+            return
+        for k in range(1, n):
+            go(lengths + [k])
+
+    go([])
+    return sorted(found)
+
+
+def separate_links(m, tau=0.15):
+    """The map equation of `m` links without common nodes, for one module and for one per link. By
+    symmetry the sources are visited at the rate `s = 1 / (3 - tau)` in all, and the sinks at `1 - s`."""
+    s = 1 / (3 - tau)
+    nodes = -m * (xlog(s / m) + xlog((1 - s) / m))
+    q = (1 - 1 / m) * (tau * s + 1 - s)
+    return nodes, xlog(q) - 2 * m * xlog(q / m) + m * xlog((1 + q) / m) + nodes
+
+
 def main():
     decodings()
 
@@ -138,12 +164,27 @@ def main():
         print('   with the weights 0 at the nodes without outgoing links in Eq. (6): %.4f'
               % length(p, zero, cert.FOUR))
 
+    weights = [[0, 1, 0, 2], [1, 0, 3, 5], [0, 3, 0, 0], [2, 5, 0, 0]]
+    print('four nodes: codewords of node 1 in the Huffman codes, %s bits globally, %s bits in {0, 1}'
+          % (codeword_lengths([3, 9, 3, 7], 1), codeword_lengths([3, 9, 2 + 3 + 5], 1)))
+    assert [sum(row) for row in weights] == [3, 9, 3, 7]
+
+    pair = huffman([a * b for a in visit for b in visit])
+    print('Fig. 2, bits per location: %.4f with a Huffman code, %.4f with one for pairs, entropy %.4f'
+          % (huffman(visit) / sum(visit), pair / sum(visit) ** 2 / 2,
+             -sum(xlog(F(k, sum(visit))) for k in visit)))
+
     n = 96
     pairs = [[2 * i, 2 * i + 1] for i in range(n // 2)]
     P, _ = surfer([tuple(S) for S in pairs], n, TAU)
     p = steady(P)
     print('%d disjoint links: one module %.4f, a module for each link %.4f'
           % (n // 2, length(p, [0], [range(n)]), length(p, exits(p, P, pairs), pairs)))
+
+    better = [m for m in range(2, 2001) if separate_links(m)[1] < separate_links(m)[0]]
+    print('m separate links, up to 2000: a module for each link is better for m from %d to %d, %s'
+          % (better[0], better[-1],
+             'without gap' if len(better) == better[-1] - better[0] + 1 else 'with gaps'))
 
     for tau in F(1, 10), F(1, 1000), F(1, 10 ** 6):
         print('one link 0 -> 1, tau = %s: p_0 = %.6f' % (tau, steady(surfer([(0, 1)], 2, tau)[0])[0]))

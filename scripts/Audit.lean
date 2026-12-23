@@ -67,6 +67,7 @@ import all Rosvall2009.MappingFlow.SampleCertificate
 import all Rosvall2009.MappingFlow.SampleCodes
 import all Rosvall2009.MappingFlow.SampleNetwork
 import all Rosvall2009.MappingFlow.SampleOptimal
+import all Rosvall2009.MappingFlow.SamplePairs
 import all Rosvall2009.MappingFlow.Terms
 import all Rosvall2009.Search.Improvement
 import all Rosvall2009.Search.Length
@@ -120,6 +121,8 @@ meta def externalResults : List (String × Name) :=
    ("Huffman 1952, the merges bound the mean length", ``External.Huffman1952.mergeCost_le_cost),
    ("Delvenne et al. 2010, one-step autocovariance", ``External.Delvenne2010.autocovariance_one_eq),
    ("Existence of a stationary law (MarkovChains)", ``MarkovChain.exists_isStationary),
+   ("Uniqueness of the stationary law (MarkovChains)",
+      ``MarkovChain.IsStationary.eq_of_isIrreducible),
    ("Contraction of a chain with a common part (MarkovChains)", ``MarkovChain.sum_abs_vecMul_le),
    ("Convergence to the stationary law (MarkovChains)", ``MarkovChain.tendsto_vecMul_pow),
    ("Frequencies of the transitions (MarkovChains)", ``MarkovChain.ae_tendsto_transitionCount)]
@@ -139,6 +142,7 @@ meta def paperResults : List (String × Name) :=
    ("sec2:prefix-free", ``Rosvall2009.flatMap_injective),
    ("sec2:uniform", ``Rosvall2009.uniform_code),
    ("sec2:shorter", ``Rosvall2009.moduleVisit_add_exitRate_le_one),
+   ("sec2:huffman-distant", ``Rosvall2009.exists_pair_code_lt),
    ("sec2:shorter-huffman", ``Rosvall2009.exists_codeword_longer),
    ("sec2:decode", ``Rosvall2009.describe_injective),
    ("sec2:enter-exit", ``Rosvall2009.sum_enter_eq_exitRate),
@@ -199,6 +203,7 @@ meta def solutionResults : List Name :=
    ``Rosvall2009Challenge.figure1_ambiguous,
    ``Rosvall2009Challenge.figure2_codebooks,
    ``Rosvall2009Challenge.figure2_one_module,
+   ``Rosvall2009Challenge.exists_pair_code_lt,
    ``Rosvall2009Challenge.figure2_four_modules,
    ``Rosvall2009Challenge.figure2_optimal,
    ``Rosvall2009Challenge.figure2_singletons,

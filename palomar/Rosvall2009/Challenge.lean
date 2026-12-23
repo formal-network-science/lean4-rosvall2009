@@ -42,7 +42,9 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
   for the map equation. Two codebooks printed in Fig. 1(c) are not prefix-free; those of Fig. 2 are.
   When a module is divided, the length for the transitions between modules does not decrease; the
   length for the movements within modules, which the paper states to decrease with the number of
-  modules on its sample network, can increase there (`figure2_module_length_lt`).
+  modules on its sample network, can increase there (`figure2_module_length_lt`). A Huffman code is
+  optimal among the codes with one codeword per location; for a list of distant locations, a code for
+  pairs can be shorter (`exists_pair_code_lt`).
 - Section 3: Shannon's bound, the map equation as a lower bound of the mean length of every
   two-level description, Eqs. (4), (5), (6), (7), the visit rates of an undirected network, the
   unique steady state of the random surfer, the power iteration, and the trapping of the surfer as
@@ -535,6 +537,14 @@ theorem figure2_one_module {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sa
     ∑ α, p α * (bits (oneLevelWords α)).length = 1295 / 286 ∧
     |(1295 / 286 : ℝ) - 4.53| < 0.005 ∧
     ∀ w : Fin 25 → List Bool, IsPrefixCode w → 1295 / 286 ≤ ∑ α, p α * (w α).length := sorry
+
+/-- The Huffman code for one location need not be optimal for a list of locations at distant times,
+as the paper states: for two independent positions of the walker of Figs. 1 and 2, some prefix-free
+code for the pair takes less than twice the least mean length `1295 / 286` for one position. The
+code is optimal among those that give each location its own codeword (`figure2_one_module`). -/
+theorem exists_pair_code_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
+    ∃ w : Fin 25 × Fin 25 → List Bool, IsPrefixCode w ∧
+      ∑ a, p a.1 * p a.2 * (w a).length < 2 * (1295 / 286) := sorry
 
 /-- **Figure 2** (bottom): with the four modules, the index codebook takes `0.13` and the module
 codebooks take `2.97` bits per step, together `3.09`, which is shorter by 32 % than `4.53`. -/

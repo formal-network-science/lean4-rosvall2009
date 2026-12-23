@@ -54,6 +54,7 @@ sec5:repeat	claim	1	sec5:extensions
 sec5:improve	claim	1	map5b
 sec3.2:trap	cited	0	
 fig1:prefix	correction	0	
+sec2:huffman-distant	correction	0	
 sec2:shorter-huffman	correction	0	
 fig2:module-monotone	correction	0	
 sec4:one-module	correction	0	

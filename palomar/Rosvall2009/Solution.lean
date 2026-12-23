@@ -9,6 +9,7 @@ public import Rosvall2009.MapEquation.PowerIteration
 public import Rosvall2009.MapEquation.Trap
 public import Rosvall2009.MapEquation.Undirected
 public import Rosvall2009.MappingFlow.LongWalk
+public import Rosvall2009.MappingFlow.SamplePairs
 public import Rosvall2009.MappingFlow.Terms
 public import Rosvall2009.Search.Improvement
 public import Rosvall2009.Search.Submodules
@@ -121,6 +122,14 @@ theorem figure2_one_module {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sa
     |(1295 / 286 : ℝ) - 4.53| < 0.005 ∧
     ∀ w : Fin 25 → List Bool, IsPrefixCode w → 1295 / 286 ≤ ∑ α, p α * (w α).length :=
   Rosvall2009.figure2_one_module hp
+
+/-- The Huffman code for one location need not be optimal for a list of locations at distant times,
+as the paper states: for two independent positions of the walker of Figs. 1 and 2, some prefix-free
+code for the pair takes less than twice the least mean length `1295 / 286` for one position. The
+code is optimal among those that give each location its own codeword (`figure2_one_module`). -/
+theorem exists_pair_code_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
+    ∃ w : Fin 25 × Fin 25 → List Bool, IsPrefixCode w ∧
+      ∑ a, p a.1 * p a.2 * (w a).length < 2 * (1295 / 286) := Rosvall2009.exists_pair_code_lt hp
 
 /-- **Figure 2** (bottom): with the four modules, the index codebook takes `0.13` and the module
 codebooks take `2.97` bits per step, together `3.09`, which is shorter by 32 % than `4.53`. -/
