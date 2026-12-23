@@ -166,7 +166,7 @@ theorem mem_order : ∀ v, v ∈ order := by decide +kernel
 
 set_option maxRecDepth 100000 in
 /-- The search succeeds. -/
-theorem check_cert : check 15028 exceptions cert data (order.map fun _ => 0)
-    (order.map fun _ => 0) 0 0 0 [] = true := by decide +kernel
+theorem check_cert : check 15028 exceptions cert data (order.map fun _ => 0) (order.map fun _ => 0)
+    0 0 0 [] = true := by decide +kernel
 
 end Rosvall2009.Certificate.SourceSink
