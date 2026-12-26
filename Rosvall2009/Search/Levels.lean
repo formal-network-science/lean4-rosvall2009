@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Fintype.EquivFin
+public import NetworkScience.ForMathlib.Order.EventuallyConst
 public import Rosvall2009.Search.LocalMoving
 
 /-! # The core algorithm and its extensions
@@ -87,27 +88,16 @@ nothing changes from the level `n - 1` on, whatever the orders and the choices. 
 theorem levels_stop {H : ℕ → Setoid V} (hH : ∀ k, Level F (H k) (H (k + 1))) {k : ℕ}
     (hk : Fintype.card V ≤ k + 1) : H (k + 1) = H k := by
   classical
-  have key (k : ℕ) : H (k + 1) = H k ∨
-      Fintype.card (Quotient (H (k + 1))) + (k + 1) ≤ Fintype.card V := by
-    induction k with
-    | zero =>
-      refine or_iff_not_imp_left.2 fun hne => ?_
-      have h1 := card_quotient_lt (level_cases visit step (hH 0)).1 hne
-      have h2 : Fintype.card (Quotient (H 0)) ≤ Fintype.card V := Fintype.card_quotient_le _
-      omega
-    | succ k ih =>
-      refine or_iff_not_imp_left.2 fun hne => ?_
-      have h1 := card_quotient_lt (level_cases visit step (hH (k + 1))).1 hne
-      have h2 := ih.resolve_left fun h =>
-        hne (Level.eq_of_level_self visit step (h ▸ hH k : Level F (H (k + 1)) (H (k + 1)))
-          (hH (k + 1)))
-      omega
-  refine (key k).resolve_right fun h => ?_
-  rcases isEmpty_or_nonempty V with hV | ⟨⟨α⟩⟩
-  · have := Fintype.card_eq_zero (α := V)
-    omega
-  · have : 0 < Fintype.card (Quotient (H (k + 1))) := Fintype.card_pos_iff.2 ⟨⟦α⟧⟩
-    omega
+  have key := succ_eq_or_add_le_of_eq_or_lt (f := fun M : Setoid V => Fintype.card (Quotient M))
+    (fun k => or_iff_not_imp_left.2 (card_quotient_lt (level_cases visit step (hH k)).1))
+    (fun k h => Level.eq_of_level_self visit step (h ▸ hH k : Level F (H (k + 1)) (H (k + 1)))
+      (hH (k + 1))) k
+  refine key.resolve_right fun h => ?_
+  have h0 : Fintype.card (Quotient (H 0)) ≤ Fintype.card V := Fintype.card_quotient_le _
+  have : Nonempty V := Fintype.card_pos_iff.1 (by omega)
+  have : Nonempty (Quotient (H (k + 1))) := this.map (Quotient.mk _)
+  have : 0 < Fintype.card (Quotient (H (k + 1))) := Fintype.card_pos
+  omega
 
 omit visit step in
 /-- A level has a result from every partition. -/
@@ -184,16 +174,8 @@ theorem movements_stop {H : ℕ → Setoid V} (hH : ∀ k, ∃ S, Movements F S 
     ∃ T, ∀ t ≥ T, H t = H T := by
   have : Finite (Setoid V) := .of_injective (fun M : Setoid V => M.r) fun _ _ h =>
     Setoid.ext fun α β => iff_of_eq (congrFun₂ h α β)
-  obtain ⟨_, ⟨T, rfl⟩, hT⟩ := Set.exists_min_image (Set.range fun k => H k) F.lengthOf
-    (Set.toFinite _) ⟨_, 0, rfl⟩
-  refine ⟨T, fun t ht => ?_⟩
-  induction t, ht using Nat.le_induction with
-  | base => rfl
-  | succ t _ ih =>
-    obtain ⟨S, hS⟩ := hH t
-    rcases (movements_cases visit step hS.1).2 _ hS with h | h
-    · exact h.trans ih
-    · rw [ih] at h
-      exact absurd (hT _ ⟨t + 1, rfl⟩) (not_le.2 h)
+  exact exists_forall_ge_eq_of_eq_or_lt (f := fun M => OrderDual.toDual (F.lengthOf M)) fun t =>
+    let ⟨_, hS⟩ := hH t
+    (movements_cases visit step hS.1).2 _ hS
 
 end Rosvall2009

@@ -1,6 +1,7 @@
 module
 
 public import MarkovChains.Stationary.Basic
+public import NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
 public import Rosvall2009.MapEquation.Flow
 
 /-! # Undirected weighted networks
@@ -16,21 +17,6 @@ namespace Rosvall2009
 open Finset Real
 
 variable {V ι : Type*} [Fintype V] {w : V → V → ℝ}
-
-/-- A nonnegative matrix in which every node leads to every node by steps with positive entries is
-irreducible. -/
-theorem _root_.Matrix.IsIrreducible.of_transGen {n : Type*} {A : Matrix n n ℝ}
-    (nonneg : ∀ i j, 0 ≤ A i j) (h : ∀ i j, Relation.TransGen (fun x y => 0 < A x y) i j) :
-    A.IsIrreducible := by
-  refine ⟨nonneg, fun i j => ?_⟩
-  let := Matrix.toQuiver A
-  have : ∃ q : Quiver.Path i j, 0 < q.length := by
-    induction h i j with
-    | single h => exact ⟨Quiver.Hom.toPath ⟨h⟩, by simp⟩
-    | tail _ h ih =>
-      obtain ⟨q, _⟩ := ih
-      exact ⟨q.cons ⟨h⟩, by simp⟩
-  exact this
 
 theorem sum_relativeWeight (w : V → V → ℝ) (α : V) :
     ∑ β, relativeWeight w α β = (∑ β, w α β) / ∑ γ, ∑ δ, w γ δ := by
@@ -65,7 +51,7 @@ theorem sum_linkWalk (nonneg : ∀ α β, 0 ≤ w α β)
 theorem linkWalk_isIrreducible (nonneg : ∀ α β, 0 ≤ w α β)
     (connected : ∀ α β, Relation.TransGen (fun x y => 0 < w x y) α β) :
     (linkWalk w).IsIrreducible :=
-  .of_transGen (linkWalk_nonneg nonneg) fun α β => Relation.TransGen.mono
+  (Matrix.isIrreducible_iff_transGen (linkWalk_nonneg nonneg)).2 fun α β => Relation.TransGen.mono
     (fun x _ h => div_pos h (sum_weight_pos nonneg connected x)) α β (connected α β)
 
 /-- **Section 3.1** (`sec3.1:visit`): on a nonempty connected undirected network with positive

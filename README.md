@@ -50,13 +50,13 @@ with their definitions, among them [`mapEquation`](palomar/Rosvall2009/Challenge
 | Fig. 1 | [`figure1`](Rosvall2009/MappingFlow/SampleCodes.lean#L28) | the walk of the figure takes `314` bits with one codebook and `243` bits with the four modules |
 | Fig. 2 | [`figure2_four_modules`](Rosvall2009/MappingFlow/SampleCodes.lean#L128), [`figure2_optimal`](Rosvall2009/MappingFlow/SampleOptimal.lean#L206) | the four modules take `3.09` bits per step, and no partition with any prefix-free codebooks takes less |
 | Section 3 | [`mapEquation_le_bitsPerStep`](Rosvall2009/MapEquation/LowerBound.lean#L88), [`exists_bitsPerStep_le`](Rosvall2009/MapEquation/LowerBound.lean#L104) | the map equation is a lower bound on the mean length of binary prefix-free two-level codes with one codeword per symbol; some such codebooks incur at most one extra bit per emitted codeword on average |
-| Eqs. (4), (5) | [`equation4`](Rosvall2009/MapEquation/Expanded.lean#L75), [`equation5`](Rosvall2009/MapEquation/Undirected.lean#L102) | the expanded form, and the form for undirected networks |
+| Eqs. (4), (5) | [`equation4`](Rosvall2009/MapEquation/Expanded.lean#L75), [`equation5`](Rosvall2009/MapEquation/Undirected.lean#L88) | the expanded form, and the form for undirected networks |
 | Section 3.2 | [`surfer_isPrimitive`](Rosvall2009/MapEquation/Directed.lean#L79), [`powerStep_converges`](Rosvall2009/MapEquation/PowerIteration.lean#L61) | the random surfer has a unique steady state, and the power iteration converges to it |
 | Eqs. (6), (7) | [`equation6`](Rosvall2009/MapEquation/Directed.lean#L146), [`equation7`](Rosvall2009/MapEquation/Directed.lean#L160) | the exit probabilities with uniform and nonuniform teleportation |
 | Fig. 3 | [`figure3_flow`](Rosvall2009/Comparison/Flow.lean#L129), [`figure3_sourceSink`](Rosvall2009/Comparison/Flow.lean#L231), [`figure3_modularity`](Rosvall2009/Comparison/Modularity.lean#L164) | the printed values, and the partitions that are optimal among all, for the map equation and for the modularity |
 | Section 4 | [`codelength_one_module_le`](Rosvall2009/Comparison/EntropyRate.lean#L215), [`exists_sourceSink_codelength_lt`](Rosvall2009/Comparison/DisjointLinks.lean#L97) | one single module is optimal when the steps are independent, but not on every network of sources and sinks |
 | Section 4 | [`entropyRate_le_codelength`](Rosvall2009/Comparison/EntropyRate.lean#L50) | no partition goes below the entropy rate of the walk |
-| Section 5 | [`localMoving_stops`](Rosvall2009/Search/LocalMoving.lean#L65), [`level_cases`](Rosvall2009/Search/Levels.lean#L48), [`levels_stop`](Rosvall2009/Search/Levels.lean#L87) | the algorithm stops, and each level decreases the map equation or changes nothing |
+| Section 5 | [`localMoving_stops`](Rosvall2009/Search/LocalMoving.lean#L66), [`level_cases`](Rosvall2009/Search/Levels.lean#L49), [`levels_stop`](Rosvall2009/Search/Levels.lean#L88) | the algorithm stops, and each level decreases the map equation or changes nothing |
 | Section 5 | [`exists_movements_lt`](Rosvall2009/Search/Improvement.lean#L82), [`exists_submodule_movements_lt`](Rosvall2009/Search/Submodules.lean#L251) | single-node and submodule movements can improve the result of the core algorithm |
 
 ## What the audit found
@@ -93,7 +93,9 @@ proofs follow the arguments that the paper gives; the differences are in its Sec
   the convergence to them, and the law of large numbers for transitions.
 - [NetworkScience](https://github.com/formal-network-science/lean4-netsci) and
   [NetSciCommunityDetection](https://github.com/formal-network-science/lean4-netsci-community-detection),
-  the libraries of the collection above this paper. The proofs use nothing from them.
+  the libraries of the collection above this paper: the irreducible matrices and the sequences that
+  stop changing, and local moving, in which rounds of strictly improving moves stop at a local
+  optimum.
 
 ## Building
 

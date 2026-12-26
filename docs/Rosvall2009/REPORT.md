@@ -136,9 +136,9 @@ two separate links visits only two of the four nodes, each half of the time, and
 `1/4`. A single node without a link to itself is connected in the usual sense, but its weighted degree is
 `0`: the walk has no step from it, and the row of the node in the matrix of the walk is zero. The claim is
 proved for nonempty connected networks with positive weighted degree at each node
-([`isSteadyState_linkWalk_iff`](../../Rosvall2009/MapEquation/Undirected.lean#L76)); the Lean hypothesis is a path of positive length, along links of
+([`isSteadyState_linkWalk_iff`](../../Rosvall2009/MapEquation/Undirected.lean#L62)); the Lean hypothesis is a path of positive length, along links of
 positive weight, from each node to each node, itself included. Eq. (5) needs no such
-hypothesis, since it is about the relative weights ([`equation5`](../../Rosvall2009/MapEquation/Undirected.lean#L102)).
+hypothesis, since it is about the relative weights ([`equation5`](../../Rosvall2009/MapEquation/Undirected.lean#L88)).
 
 ### E5. Eqs. (6) and (7): the nodes without outgoing links
 
@@ -218,7 +218,7 @@ prefix-free code for two independent positions takes less than twice the least m
 
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
-| Section 3.1, visit frequencies | the network is nonempty and connected, with positive weighted degree at each node | two separate links; a single node without a link (E4) | `connected` in [`isSteadyState_linkWalk_iff`](../../Rosvall2009/MapEquation/Undirected.lean#L76) |
+| Section 3.1, visit frequencies | the network is nonempty and connected, with positive weighted degree at each node | two separate links; a single node without a link (E4) | `connected` in [`isSteadyState_linkWalk_iff`](../../Rosvall2009/MapEquation/Undirected.lean#L62) |
 | Eqs. (6), (7) | the weights of a node without outgoing links are the teleportation weights | Fig. 3(c) (E5) | the definition [`outlinks`](../../palomar/Rosvall2009/Challenge.lean#L189) |
 | Section 3.2, trapping | each node of the cluster has an outgoing link, and every node leads to the cluster | one link; two separate cycles (E6) | `outlink` and `reach` in [`tendsto_trapped`](../../Rosvall2009/MapEquation/Trap.lean#L23) |
 | Section 4, no pattern of flow | successive positions are independent | `48` separate links (E7) | `independent` in [`codelength_one_module_le`](../../Rosvall2009/Comparison/EntropyRate.lean#L215) |
@@ -302,7 +302,7 @@ Fig. 3, an informal reason (long persistence times, and the part of the teleport
 | --- | --- | --- | --- | --- |
 | Section 2, codewords in a module are not longer ([`moduleVisit_add_exitRate_le_one`](../../Rosvall2009/MapEquation/Flow.lean#L56)) | there are fewer locations to specify | the module codebook is used at a rate of at most one, since the walker enters a module as often as it exits it | the argument leaves out the exit codeword, and the claim fails for Huffman codes | E2 |
 | The four modules of Fig. 2 are optimal ([`figure2_optimal`](../../Rosvall2009/MappingFlow/SampleOptimal.lean#L206)) | none | a search over sets of nodes, pruned with the entropy bound, and Huffman's algorithm for the sets that remain | the paper gives no argument | |
-| Eq. (5) ([`equation5`](../../Rosvall2009/MapEquation/Undirected.lean#L102)) | the relative weights are the visit frequencies | Eq. (4) for the relative weights, whether or not they are the visit frequencies | the identification needs a connected network, Eq. (5) does not | E4 |
+| Eq. (5) ([`equation5`](../../Rosvall2009/MapEquation/Undirected.lean#L88)) | the relative weights are the visit frequencies | Eq. (4) for the relative weights, whether or not they are the visit frequencies | the identification needs a connected network, Eq. (5) does not | E4 |
 
 The optimality over all partitions for the map equation, in Figs. 2 and 3, is proved in the same way,
 by a branch and bound search whose certificate Lean's kernel checks. The modules
@@ -327,7 +327,7 @@ From [`scripts/Audit.lean`](../../scripts/Audit.lean). A result that is not list
 | Section 3, the lower bound, and the two limits in the caption of Fig. 2 | [`mapEquation_le_bitsPerStep`](../../Rosvall2009/MapEquation/LowerBound.lean#L88), [`index_le_bits`](../../Rosvall2009/MapEquation/LowerBound.lean#L67), [`module_le_bits`](../../Rosvall2009/MapEquation/LowerBound.lean#L77) | Shannon |
 | Section 3, the bound is approached | [`exists_bitsPerStep_le`](../../Rosvall2009/MapEquation/LowerBound.lean#L104) | Shannon |
 | Section 3, the rate of switching modules | [`tendsto_switch`](../../Rosvall2009/MappingFlow/LongWalk.lean#L154) | the strong law for transitions (MarkovChains) |
-| Section 3.1, the visit frequencies | [`isSteadyState_linkWalk_iff`](../../Rosvall2009/MapEquation/Undirected.lean#L76) | uniqueness of the steady state (MarkovChains) |
+| Section 3.1, the visit frequencies | [`isSteadyState_linkWalk_iff`](../../Rosvall2009/MapEquation/Undirected.lean#L62) | uniqueness of the steady state (MarkovChains) |
 | Section 3.2, the unique steady state | [`surfer_isPrimitive`](../../Rosvall2009/MapEquation/Directed.lean#L79) | existence and uniqueness of the steady state (MarkovChains) |
 | Section 3.2, nonuniform teleportation | [`existsUnique_isSteadyState_surfer`](../../Rosvall2009/MapEquation/Directed.lean#L109) | existence of a steady state, contraction (MarkovChains) |
 | Section 3.2, the power iteration | [`powerStep_converges`](../../Rosvall2009/MapEquation/PowerIteration.lean#L61) | existence and uniqueness of the steady state, convergence of the powers, contraction (MarkovChains) |
@@ -469,8 +469,9 @@ The search found no formalization of the map equation or of its search algorithm
   (Lambiotte and Rosvall 2012) can be stated with the definitions of [`Rosvall2009/Defs.lean`](../../Rosvall2009/Defs.lean).
 - The definitions of the search algorithm ([`Turn`](../../palomar/Rosvall2009/Challenge.lean#L274), [`LocalMoving`](../../palomar/Rosvall2009/Challenge.lean#L295), [`Level`](../../palomar/Rosvall2009/Challenge.lean#L302)) differ from those of
   lean4-louvain in the objective, in the order of the nodes, which is drawn anew in each round here, and in the
-  data of a network. A common version for an arbitrary objective, in the library of the
-  hub, would serve both and other algorithms of this kind.
+  data of a network. That local moving stops, for an arbitrary objective and an arbitrary order in each
+  round, is in the library of the hub ([`NetSciCommunityDetection.IsLocalMoving.opt_of_card_le`](https://github.com/formal-network-science/lean4-netsci-community-detection/blob/20c5372e5ba7ef71f2d73924b7198f3b1c8b997d/NetSciCommunityDetection/LocalMoving.lean#L78)), which
+  serves both and other algorithms of this kind.
 - [`Rosvall2009/Basic/`](../../Rosvall2009/Basic) holds inequalities for `x log₂ x`, the converse of Kraft's inequality, and the
   decoding of prefix-free codes given as functions (Mathlib has it for sets of words). They belong in Mathlib,
   under `Analysis/SpecialFunctions/Log` and `InformationTheory/Coding`. They depend on Mathlib only.

@@ -445,4 +445,4 @@ acknowledgements: >-
   Mathlib (Kraft's inequality, the logarithm and its concavity, matrices). MarkovChains
   (https://github.com/vltanh/lean4-markov-chains): stationary laws, the convergence to them and the
   strong law for transitions. NetworkScience and NetSciCommunityDetection, the libraries of the
-  collection.
+  collection: irreducible matrices, sequences that stop changing, and local moving.
