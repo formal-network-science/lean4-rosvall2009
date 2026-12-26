@@ -46,8 +46,8 @@ theorem describe_injective [DecidableEq ι] {c : V → ι} {index : ι → List 
 
 /-- The average number of bits per step of the two-level description of a long walk: almost surely,
 the length of the description of `N` steps, divided by `N`, tends to the mean of the lengths of the
-codewords, weighted by the rates of their use. The walk is irreducible, so that its steady state is
-unique and gives the visit frequencies of every trajectory. -/
+codewords, weighted by the rates of their use. The walk is irreducible: its steady state is unique,
+and the empirical visit frequencies agree with it in the limit almost surely. -/
 theorem tendsto_length_describe [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι]
     {P : Matrix V V ℝ} (hP : P ∈ Matrix.rowStochastic ℝ V) (irreducible : P.IsIrreducible)
     {p : V → ℝ} (hp : IsSteadyState P p) {Ω : Type*} [MeasurableSpace Ω] {ℙ : Measure Ω}
@@ -179,11 +179,11 @@ theorem index_term_mono {κ : Type*} [Fintype V] [Fintype ι] [DecidableEq ι] [
       (∑ k, exitRate f parts k) * indexEntropy (exitRate f parts) :=
   Rosvall2009.index_term_mono hf parts g
 
-/-- The description length for within-module movements can increase with the number of modules: when
-the green module of the sample network is divided into two, this length, `848 / 286 = 2.97` bits per
-step for the four modules, rises by at least `0.15` bits, whatever the prefix-free codebooks. The
-paper states that this length decreases monotonically with the number of modules, for the partitions
-that it plots. -/
+/-- The description length for within-module movements can increase when a module is divided: for a
+particular refinement of the four modules of the sample network into five, which divides the green
+module into two, this length, `848 / 286 = 2.97` bits per step for the four modules, rises by at
+least `0.15` bits, whatever the prefix-free codebooks. The paper states that this length decreases
+monotonically with the number of modules, for the partitions that it plots and does not specify. -/
 theorem figure2_module_length_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
     ∃ (parts : Fin 25 → Fin 5) (g : Fin 5 → Fin 4), g ∘ parts = sampleModules ∧
       ∀ book : (i : Fin 5) → ModuleName parts i → List Bool, (∀ i, IsPrefixCode (book i)) →
@@ -207,8 +207,9 @@ theorem entropy_le_sum_mul_length {σ : Type*} [Fintype σ] {p : σ → ℝ} (no
     entropy p ≤ ∑ s, p s * (w s).length :=
   External.Shannon1948.entropy_le_sum_mul_length nonneg sum_eq hw
 
-/-- The map equation is a lower bound of the length per step of every two-level description with the
-modules `c`, and each of its two terms is a lower bound of its part. -/
+/-- The map equation is a lower bound of the mean length per step of every binary prefix-free
+two-level code with the modules `c` and one codeword per symbol, and each of its two terms is a
+lower bound of its part. -/
 theorem mapEquation_le_bitsPerStep {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i)
     {c : V → ι} {index : ι → List Bool} {book : (i : ι) → ModuleName c i → List Bool}
     (hindex : IsPrefixCode index) (hbook : ∀ i, IsPrefixCode (book i)) :
@@ -218,7 +219,7 @@ theorem mapEquation_le_bitsPerStep {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q 
     mapEquation p q c ≤ bitsPerStep p q c index book :=
   Rosvall2009.mapEquation_le_bitsPerStep hp hq hindex hbook
 
-/-- The bound is approached: some prefix-free codebooks take at most one bit more per codeword. The
+/-- Some prefix-free codebooks exceed the bound by at most one bit per codeword on average. The
 index codebook is used at the rate `∑ q_i`, and the module codebooks at the rate `∑ (p_i + q_i)`. -/
 theorem exists_bitsPerStep_le {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i)
     (c : V → ι) : ∃ (index : ι → List Bool) (book : (i : ι) → ModuleName c i → List Bool),
@@ -235,8 +236,10 @@ theorem equation4 {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq
         + ∑ i, (q i + ∑ α with c α = i, p α) * Real.logb 2 (q i + ∑ α with c α = i, p α) :=
   Rosvall2009.equation4 hp hq c
 
-/-- On a connected undirected network, the node visit frequencies are the relative weights
-`w_α = ∑_β w_αβ / ∑ w` of the nodes. -/
+/-- On a nonempty connected undirected network with positive weighted degree at each node, the node
+visit frequencies are the relative weights `w_α = ∑_β w_αβ / ∑ w` of the nodes. The hypothesis
+`connected` asks for a path of positive length from each node to each node, itself included, and so
+excludes a single node without a link to itself, from which the link walk has no step. -/
 theorem isSteadyState_linkWalk_iff {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β)
     (undirected : ∀ α β, w α β = w β α)
     (connected : ∀ α β, Relation.TransGen (fun x y => 0 < w x y) α β) (nonempty : Nonempty V)
@@ -403,9 +406,11 @@ theorem exists_sourceSink_codelength_lt :
           codelength (surfer 0.15 (uniform (Fin 96)) (ofLinks links)) p (fun _ => ()) :=
   Rosvall2009.exists_sourceSink_codelength_lt
 
-/-- Modularity is a one-step measure of movement: on an undirected network, it is the probability
-that the walker is in the same module before and after a step, minus this probability for two
-independent positions. -/
+/-- Modularity is a one-step measure of movement: on an undirected network with positive total
+weight, it is the probability that a walker at a node drawn from the relative weights `p` is in the
+same module before and after a step, minus this probability for two independent positions. Isolated
+nodes have `p α = 0`, so the walk takes place on the nodes of positive degree. Without any link `p`
+is zero, not a probability vector, and the identity reads `0 = 0`. -/
 theorem modularity_eq_one_step [Fintype V] {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β)
     (undirected : ∀ α β, w α β = w β α) {p : V → ℝ} (hp : ∀ α, p α = ∑ β, relativeWeight w α β)
     (c : V → ι) :

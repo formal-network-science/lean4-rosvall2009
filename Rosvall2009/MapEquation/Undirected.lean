@@ -5,8 +5,9 @@ public import Rosvall2009.MapEquation.Flow
 
 /-! # Undirected weighted networks
 
-Section 3.1: on a connected undirected network the visit rates are the relative weights of the nodes
-(`isSteadyState_linkWalk_iff`), and the map equation takes the form of Eq. (5) (`equation5`). -/
+Section 3.1: on a nonempty connected undirected network with positive weighted degree at each node,
+the visit rates are the relative weights of the nodes (`isSteadyState_linkWalk_iff`). With the
+relative weights as visit rates, the map equation takes the form of Eq. (5) (`equation5`). -/
 
 @[expose] public section
 
@@ -67,8 +68,11 @@ theorem linkWalk_isIrreducible (nonneg : ∀ α β, 0 ≤ w α β)
   .of_transGen (linkWalk_nonneg nonneg) fun α β => Relation.TransGen.mono
     (fun x _ h => div_pos h (sum_weight_pos nonneg connected x)) α β (connected α β)
 
-/-- **Section 3.1** (`sec3.1:visit`): on a connected undirected network, the node visit frequencies
-are the relative weights `w_α = ∑_β w_αβ / ∑ w` of the nodes. -/
+/-- **Section 3.1** (`sec3.1:visit`): on a nonempty connected undirected network with positive
+weighted degree at each node, the node visit frequencies are the relative weights
+`w_α = ∑_β w_αβ / ∑ w` of the nodes. The hypothesis `connected` asks for a path of positive length
+from each node to each node, itself included, and so excludes a single node without a link to
+itself, from which the link walk has no step. -/
 theorem isSteadyState_linkWalk_iff (nonneg : ∀ α β, 0 ≤ w α β)
     (undirected : ∀ α β, w α β = w β α)
     (connected : ∀ α β, Relation.TransGen (fun x y => 0 < w x y) α β) (nonempty : Nonempty V)

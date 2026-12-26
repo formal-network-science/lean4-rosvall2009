@@ -61,11 +61,12 @@ theorem sum_mergeCost_splitNames :
     ∑ i, External.Huffman1952.mergeCost 10 (splitNames i) = 891 := by decide +kernel
 
 /-- **Figure 2** (`fig2:module-monotone`): the description length for the movements within modules
-can increase with the number of modules. When the green module of the sample network is divided into
-two, this length, `848 / 286` bits per step for the four modules, rises by at least `0.15` bits,
-whatever the prefix-free codebooks. The paper states that this length decreases monotonically with
-the number `m` of modules, for the partitions into `m` modules that it plots; the curve that it
-draws rises too, from `16` to `17` modules and from `20` to `21`. -/
+can increase when a module is divided. For a particular refinement of the four modules of the sample
+network into five, which divides the green module into two, this length, `848 / 286` bits per step
+for the four modules, rises by at least `0.15` bits, whatever the prefix-free codebooks. The paper
+states that this length decreases monotonically with the number `m` of modules, for the partitions
+into `m` modules that it plots and does not specify. That it rises along them, from `16` to `17`
+modules and from `20` to `21`, is an observation of the curve in the figure. -/
 theorem figure2_module_length_lt {p : Fin 25 → ℝ} (hp : IsSteadyState (linkWalk sampleNetwork) p) :
     ∃ (parts : Fin 25 → Fin 5) (g : Fin 5 → Fin 4), g ∘ parts = sampleModules ∧
       ∀ book : (i : Fin 5) → ModuleName parts i → List Bool, (∀ i, IsPrefixCode (book i)) →

@@ -6,26 +6,33 @@ project:
   description: >-
     A Lean 4 formalization of Rosvall, Axelsson and Bergstrom, "The map equation" (Eur. Phys. J.
     Special Topics 178, 13-23, 2009). The map equation measures a partition of a network into modules
-    by the least mean number of bits per step that describe a random walk on the network with one
-    codebook for each module and an index codebook for the modules.
+    by the description of a random walk on the network with one codebook for each module and an index
+    codebook for the modules. It is a lower bound on the mean number of bits per step of the binary
+    prefix-free two-level codes of this form with one codeword per symbol.
 
 
     Proved: the two-level description can be decoded, and its length per step converges almost surely;
-    the map equation is a lower bound for all prefix-free codebooks, by Shannon's source coding theorem,
-    and is approached within one bit per codeword; its expanded form and its forms for undirected and
-    directed networks, Eqs. (4) to (7); the unique steady state of the random surfer and the convergence
-    of the power iteration; the numbers of Figs. 1 to 3, with the optimality of their partitions among
-    all partitions, for the map equation and for the modularity; the entropy rate as a lower limit; the
-    modularity as a one-step measure; and, for the search algorithm of Section 5, that it stops, that
-    each level decreases the map equation or changes nothing, and that its two extensions can improve
-    its result.
+    the map equation is this lower bound, by Shannon's source coding theorem; separately, some such
+    codebooks incur at most one extra bit per emitted codeword on average; the expanded form of the map
+    equation and its forms for undirected and directed networks, Eqs. (4) to (7); the unique steady
+    state of the random surfer and the convergence of the power iteration; the numbers of Figs. 1 to 3,
+    with the optimality of their partitions among all partitions, for the map equation and for the
+    modularity; the entropy rate as a lower limit; the modularity as a one-step measure on undirected
+    networks; and, for the search algorithm of Section 5, that it stops, that each level decreases the
+    map equation or changes nothing, and that its two extensions can improve its result.
 
 
-    Counterexamples are proved to claims that are false as printed: the length for the movements within
-    modules is not monotone in the number of modules; a network of sources and sinks need not have its
-    minimum at one single module, which is proved for walks with independent steps; and for a list of
-    distant locations a Huffman code for the nodes is not optimal, which it is among the codes with one
-    codeword per node.
+    Counterexamples are proved to claims that are false as printed: a network of sources and sinks need
+    not have its minimum at one single module, which is proved for walks with independent steps; and for
+    a list of distant locations a Huffman code for the nodes is not optimal, which it is among the codes
+    with one codeword per node.
+
+
+    The paper also states that the length for the movements within modules decreases monotonically with
+    the number of modules, for the partitions that Fig. 2 plots, which it does not specify. Lean proves
+    that this length increases for a particular refinement of the sample network's four modules into
+    five. That it increases along the plotted sequence, from 16 to 17 modules and from 20 to 21, is an
+    observation of the curve in the figure, not a theorem.
 
 
     The running times and the comparisons of accuracy are not formalized.
@@ -119,16 +126,20 @@ status:
   scope: >-
     The mathematical claims of the paper are formalized and proved, with the results that it takes from
     Shannon, Huffman, and Delvenne, Yaliraki and Barahona. False as printed, with a counterexample proved:
-    that the length for the movements within modules decreases monotonically with the number of modules;
     that a network of sources and sinks has its minimum at one single module (proved for independent
     steps); and that a Huffman code is optimal for a list of distant locations (proved among the codes with
-    one codeword per node). With a condition that the paper does not state: the shorter codewords within
-    modules are for the lengths of the map equation, the visit frequencies of undirected networks for
-    connected ones, the trapped surfer for a cluster whose nodes have links and to which every node leads,
-    the modularity as a one-step measure for undirected networks, and Eqs. (6) and (7) with the weights
-    that nodes without outgoing links need. Not formalized: the running times, the accuracy of the search compared with other
-    algorithms, statements without precise content ("relatively robust", "change slightly"), advice on
-    the use of the method, and the citations that only give context.
+    one codeword per node). The claim that the length for the movements within modules decreases
+    monotonically with the number of modules is about the partitions that Fig. 2 plots, which the paper
+    does not specify: the curve in the figure contradicts it, by observation, and Lean proves that this
+    length increases for a particular refinement of the sample network's four modules into five. With a
+    condition that the paper does not state: the shorter codewords within modules are for the lengths of
+    the map equation, the visit frequencies of undirected networks for nonempty connected ones with
+    positive weighted degree at each node, the trapped surfer for a cluster whose nodes have links and to
+    which every node leads, the modularity as a one-step measure for undirected networks with positive
+    total weight, and Eqs. (6) and (7) with the weights that nodes without outgoing links need. Not
+    formalized: the running times, the accuracy of the search compared with other algorithms, statements
+    without precise content ("relatively robust", "change slightly"), advice on the use of the method, and
+    the citations that only give context.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -137,7 +148,7 @@ automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-6"]
-      framework: "Claude Code 2.1.354 (VS Code extension)"
+      framework: "Claude Code 2.1.354 and 2.1.358 (VS Code extension)"
       tool_setup: >-
         The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version 4.8.2:
         a main session that wrote the inventory, the statements, the proofs and the documents, and
@@ -161,9 +172,11 @@ fidelity:
     which has no precise meaning of "high", is stated for the four modules of the figure; the claim that the
     length for the transitions between modules increases with the number of modules, made for the partitions
     that Fig. 2 plots, is stated for the division of modules, on every network. Readings: a
-    partition is a labelling of the nodes by a finite type, and empty modules contribute nothing; the
-    weights of the links of Fig. 1, which the text does not give, are read from the widths in the drawing,
-    and give every printed value; printed values are rounded; the search algorithm is a relation that
+    partition is a labelling of the nodes by a finite type. A label that no node has contributes nothing
+    to the map equation, which adding unused labels leaves unchanged. The index codebook has a codeword
+    for every label, used or not, so the mean length that binary prefix-free codes achieve can depend on
+    the set of labels. The weights of the links of Fig. 1, which the text does not give, are read from the
+    widths in the drawing, and give every printed value; printed values are rounded; the search algorithm is a relation that
     allows every order of the nodes and every choice between equal decreases; the submodule movements are
     for every division of the modules. Proofs: the paper argues in running text, and where it gives an
     argument the proof follows it, with these differences. The claim on shorter codewords within modules
@@ -270,8 +283,8 @@ alignment:
     - source: "Fig. 2, the length within modules"
       lean: "Rosvall2009Challenge.figure2_module_length_lt"
       module: "Rosvall2009.Challenge"
-      status: "proved, a counterexample"
-      note: "counterexample to the claim that this length decreases monotonically with the number of modules, on the sample network (E3 in the report)"
+      status: "proved, for a particular refinement from four to five modules"
+      note: "for a particular refinement of the sample network's four modules into five, this length increases by at least 0.15 bits per step, whatever the prefix-free codebooks. The paper claims a monotone decrease along the partitions that Fig. 2 plots, which it does not specify; that the length increases along them, from 16 to 17 modules and from 20 to 21, is an observation of the curve in the figure, not part of the theorem (E3 in the report)"
     - source: "Section 3, Shannon's source coding theorem"
       lean: "Rosvall2009Challenge.entropy_le_sum_mul_length"
       module: "Rosvall2009.Challenge"
@@ -281,12 +294,12 @@ alignment:
       lean: "Rosvall2009Challenge.mapEquation_le_bitsPerStep"
       module: "Rosvall2009.Challenge"
       status: "proved"
-      note: "the map equation, and each of its terms, is a lower bound for all prefix-free codebooks"
+      note: "the map equation is a lower bound on the mean length of binary prefix-free two-level codes with one codeword per symbol, and each of its terms bounds its part"
     - source: "Section 3, the theoretical limit"
       lean: "Rosvall2009Challenge.exists_bitsPerStep_le"
       module: "Rosvall2009.Challenge"
       status: "proved"
-      note: "some codebooks take at most one bit more per codeword"
+      note: "some prefix-free codebooks incur at most one extra bit per emitted codeword on average"
     - source: "Eq. (4)"
       lean: "Rosvall2009Challenge.equation4"
       module: "Rosvall2009.Challenge"
@@ -295,8 +308,8 @@ alignment:
     - source: "Section 3.1, the visit frequencies"
       lean: "Rosvall2009Challenge.isSteadyState_linkWalk_iff"
       module: "Rosvall2009.Challenge"
-      status: "proved, on connected networks"
-      note: "on a connected undirected network the visit frequencies are the relative weights of the nodes; connectedness is added (E4 in the report)"
+      status: "proved, on nonempty connected networks with positive weighted degrees"
+      note: "on a nonempty connected undirected network with positive weighted degree at each node, the visit frequencies are the relative weights of the nodes; the conditions are added (E4 in the report)"
     - source: "Eq. (5)"
       lean: "Rosvall2009Challenge.equation5"
       module: "Rosvall2009.Challenge"
@@ -376,7 +389,7 @@ alignment:
       lean: "Rosvall2009Challenge.modularity_eq_one_step"
       module: "Rosvall2009.Challenge"
       status: "proved, for undirected networks"
-      note: "the modularity compares one step of the walk with two independent positions"
+      note: "the modularity compares one step of the walk with two independent positions; the reading as probabilities needs positive total weight, and isolated nodes have probability zero"
     - source: "Section 5, the objective"
       lean: "Rosvall2009Challenge.length_ofWalk"
       module: "Rosvall2009.Challenge"

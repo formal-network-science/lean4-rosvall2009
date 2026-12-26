@@ -5,8 +5,8 @@ public import Rosvall2009.MapEquation.Undirected
 
 /-! # Modularity as a one-step measure of movement
 
-Section 4 of the paper, after Delvenne, Yaliraki and Barahona: on an undirected network, modularity
-compares the module of the walker before and after one step. -/
+Section 4 of the paper, after Delvenne, Yaliraki and Barahona: on an undirected network with
+positive total weight, modularity compares the module of the walker before and after one step. -/
 
 public section
 
@@ -17,8 +17,11 @@ open Finset
 variable {V ι : Type*} [Fintype V] [Fintype ι] [DecidableEq ι]
 
 /-- **Section 4** (`sec4:one-step`): modularity is a one-step measure of movement. On an undirected
-network, it is the probability that the walker is in the same module before and after a step, minus
-this probability for two independent positions. -/
+network with positive total weight, it is the probability that a walker at a node drawn from the
+relative weights `p` is in the same module before and after a step, minus this probability for two
+independent positions. Isolated nodes have `p α = 0`, so the walk takes place on the nodes of
+positive degree. Without any link `p` is zero, not a probability vector, and the identity reads
+`0 = 0`. -/
 theorem modularity_eq_one_step {w : V → V → ℝ} (nonneg : ∀ α β, 0 ≤ w α β)
     (undirected : ∀ α β, w α β = w β α) {p : V → ℝ} (hp : ∀ α, p α = ∑ β, relativeWeight w α β)
     (c : V → ι) :

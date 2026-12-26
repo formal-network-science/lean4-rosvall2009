@@ -123,7 +123,9 @@ theorem sum_stepRate_mul_stepBits [Fintype ι] {P : Matrix V V ℝ} (hP : ∀ α
 
 /-- **Section 2** (`sec2:mean-length`): the average number of bits per step of the two-level
 description of a long walk. Almost surely, the length of the description of `N` steps, divided by `N`,
-tends to the mean of the lengths of the codewords, weighted by the rates of their use. -/
+tends to the mean of the lengths of the codewords, weighted by the rates of their use. The walk is
+irreducible: its steady state is unique, and the empirical visit frequencies agree with it in the
+limit almost surely. -/
 theorem tendsto_length_describe [Fintype ι] {P : Matrix V V ℝ} (hP : P ∈ Matrix.rowStochastic ℝ V)
     (irreducible : P.IsIrreducible) {p : V → ℝ} (hp : IsSteadyState P p) {Ω : Type*}
     [MeasurableSpace Ω] {ℙ : Measure Ω} [IsProbabilityMeasure ℙ] {X : ℕ → Ω → V}

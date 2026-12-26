@@ -6,8 +6,9 @@ How this formalization was made, from the run log and the session transcript.
 
 - Author and maintainer: The-Anh Vu-Le, who asked for the formalization of the paper and for its
   publication.
-- Formalization: Claude Code 2.1.354, in the VS Code extension, with the model Claude Opus 5.6
-  (`claude-opus-5-6`) for the main session and the sub-agents, in one session.
+- Formalization: Claude Code in the VS Code extension, version 2.1.354 for the first formalization and
+  2.1.358 for the revision of the descriptions, one session each, with the model Claude Opus 5.6
+  (`claude-opus-5-6`) for the main sessions and the sub-agents.
 - Procedure: the [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) skill,
   version 4.8.2.
 - Review: no person has reviewed the proofs. Sub-agents independent of the writer (Claude Opus 5.6)
@@ -45,3 +46,18 @@ Figures, from the start, 2026-12-23 09:01 (UTC−08:00), to the commit that comp
 - sub-agents: 142 tool calls; tokens: 0.16M output, 1.06M input, 10M cache reads;
 - main session: 379 tool calls; tokens: 0.70M output, 1.98M input, 65M cache reads;
 - model calls: `claude-opus-5-6`, 283 by the main session and 61 by the sub-agents.
+
+## Revision of the descriptions (2026-12-26)
+
+The maintainer asked for corrections of the descriptions, from a review of the metadata, the README, the
+report and the docstrings. No definition, statement or proof changed.
+
+How it was made:
+
+- The main session compared each point of the review with the Lean statements, and read the coordinates of the
+  curves of Fig. 2 from the vector drawing.
+- It corrected the metadata, the README, the report and the docstrings of the Challenge, the Solution and the
+  library: the map equation as a lower bound for binary codes, the almost sure convergence of the visit
+  frequencies, what is proved and what is observed on the length within modules in Fig. 2, the hypotheses on
+  undirected networks, the reading of the modularity as probabilities, and the codewords of unused labels.
+- It ran the build, the audit of the axioms, the route check, the checks of the documents and Comparator.

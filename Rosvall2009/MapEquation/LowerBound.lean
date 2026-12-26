@@ -8,8 +8,8 @@ public import Rosvall2009.MappingFlow.Codes
 
 Shannon's theorem applied to each codebook (Section 3 and the caption of Fig. 2): the index term
 bounds the bits of the index codebook, the module terms those of the module codebooks
-(`mapEquation_le_bitsPerStep`), and some codebooks come within one bit per codeword
-(`exists_bitsPerStep_le`). -/
+(`mapEquation_le_bitsPerStep`), and some codebooks exceed the bound by at most one bit per codeword
+on average (`exists_bitsPerStep_le`). -/
 
 @[expose] public section
 
@@ -82,9 +82,9 @@ theorem module_le_bits {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ
   exact External.Shannon1948.mul_logb_sub_le_sum_mul_length (nameWeight_nonneg hp hq c i)
     (InformationTheory.sum_one_half_pow_length_le_one_of_prefixFree hw)
 
-/-- **Section 3** (`sec3:limit`): the map equation is a lower bound of the length per step of every
-two-level description with the modules `c`, and each of its two terms is a lower bound of its part
-(`fig2:index-limit`, `fig2:module-limit`). -/
+/-- **Section 3** (`sec3:limit`): the map equation is a lower bound of the mean length per step of
+every binary prefix-free two-level code with the modules `c` and one codeword per symbol, and each
+of its two terms is a lower bound of its part (`fig2:index-limit`, `fig2:module-limit`). -/
 theorem mapEquation_le_bitsPerStep {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i)
     {c : V → ι} {index : ι → List Bool} {book : (i : ι) → ModuleName c i → List Bool}
     (hindex : IsPrefixCode index) (hbook : ∀ i, IsPrefixCode (book i)) :
@@ -99,8 +99,8 @@ theorem mapEquation_le_bitsPerStep {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q 
     exact sum_le_sum fun i _ => module_le_bits hp hq (hbook i)
   exact ⟨h1, h2, add_le_add h1 h2⟩
 
-/-- The bound is approached (`sec3:limit`): some prefix-free codebooks take at most one bit more per
-codeword. -/
+/-- Some prefix-free codebooks exceed the bound (`sec3:limit`) by at most one bit per codeword on
+average. -/
 theorem exists_bitsPerStep_le {p : V → ℝ} (hp : ∀ α, 0 ≤ p α) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i)
     (c : V → ι) : ∃ (index : ι → List Bool) (book : (i : ι) → ModuleName c i → List Bool),
       IsPrefixCode index ∧ (∀ i, IsPrefixCode (book i)) ∧
