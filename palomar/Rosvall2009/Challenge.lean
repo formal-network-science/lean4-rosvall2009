@@ -35,8 +35,8 @@ M. Rosvall, D. Axelsson, C. T. Bergstrom, *The map equation*, Eur. Phys. J. Spec
 ## The statements
 
 - Section 2: a prefix-free code can be decoded from its concatenated codewords, and so can the
-  two-level description of a walk. The number of bits per step of the description of a long walk
-  tends to the mean codeword length, weighted by the rates of use. The figures: the walk of Fig. 1
+  two-level description of a walk, whose length per step tends almost surely to the mean codeword
+  length, weighted by the rates of use, if the walk is irreducible. The figures: the walk of Fig. 1
   in `314` and in `243` bits, the codebooks of Figs. 1 and 2, the mean lengths `4.53`, `3.09` and
   `6.53`, and the minimality of the four modules, among all partitions, for the Huffman codes and
   for the map equation. Two codebooks printed in Fig. 1(c) are not prefix-free; those of Fig. 2 are.

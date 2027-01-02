@@ -35,7 +35,7 @@ theorem stepRate_linkWalk (nonneg : ∀ α β, 0 ≤ w α β) {p : V → ℝ}
 theorem linkWalk_nonneg (nonneg : ∀ α β, 0 ≤ w α β) (α β : V) : 0 ≤ linkWalk w α β :=
   div_nonneg (nonneg α β) (sum_nonneg fun γ _ => nonneg α γ)
 
-/-- Every node of a connected network has a link. -/
+/-- If a path of positive length leads from each node to each node, every node has a link. -/
 theorem sum_weight_pos (nonneg : ∀ α β, 0 ≤ w α β)
     (connected : ∀ α β, Relation.TransGen (fun x y => 0 < w x y) α β) (α : V) :
     0 < ∑ β, w α β := by

@@ -58,7 +58,7 @@ rates that do not sum to one.
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| The visit frequencies of a long walk are the steady state | Section 2 ("the average node visit frequencies of an infinite-length random walk") | [`MarkovChain.ae_tendsto_transitionCount`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/LargeNumbers/TransitionCount.lean#L179), the strong law for the transitions of an irreducible chain |
+| The visit frequencies of a long walk tend almost surely to the steady state | Section 2 ("the average node visit frequencies of an infinite-length random walk") | [`MarkovChain.ae_tendsto_transitionCount`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/LargeNumbers/TransitionCount.lean#L179), the strong law for the transitions of an irreducible chain |
 | Kraft's inequality for uniquely decodable codes | with Shannon's theorem | Mathlib's Kraft-McMillan inequality, for lists of bits in [`Rosvall2009/Basic/Coding.lean`](../../Rosvall2009/Basic/Coding.lean) |
 | The convexity of `x log x` | with the entropy | [`Rosvall2009/Basic/MulLogb.lean`](../../Rosvall2009/Basic/MulLogb.lean), from Mathlib |
 
@@ -302,7 +302,7 @@ Fig. 3, an informal reason (long persistence times, and the part of the teleport
 | --- | --- | --- | --- | --- |
 | Section 2, codewords in a module are not longer ([`moduleVisit_add_exitRate_le_one`](../../Rosvall2009/MapEquation/Flow.lean#L56)) | there are fewer locations to specify | the module codebook is used at a rate of at most one, since the walker enters a module as often as it exits it | the argument leaves out the exit codeword, and the claim fails for Huffman codes | E2 |
 | The four modules of Fig. 2 are optimal ([`figure2_optimal`](../../Rosvall2009/MappingFlow/SampleOptimal.lean#L206)) | none | a search over sets of nodes, pruned with the entropy bound, and Huffman's algorithm for the sets that remain | the paper gives no argument | |
-| Eq. (5) ([`equation5`](../../Rosvall2009/MapEquation/Undirected.lean#L88)) | the relative weights are the visit frequencies | Eq. (4) for the relative weights, whether or not they are the visit frequencies | the identification needs a connected network, Eq. (5) does not | E4 |
+| Eq. (5) ([`equation5`](../../Rosvall2009/MapEquation/Undirected.lean#L88)) | the relative weights are the visit frequencies | Eq. (4) for the relative weights, whether or not they are the visit frequencies | the identification needs a nonempty connected network with positive weighted degree at each node, Eq. (5) does not | E4 |
 
 The optimality over all partitions for the map equation, in Figs. 2 and 3, is proved in the same way,
 by a branch and bound search whose certificate Lean's kernel checks. The modules

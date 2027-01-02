@@ -46,7 +46,7 @@ with their definitions, among them [`mapEquation`](palomar/Rosvall2009/Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Section 2 | [`describe_injective`](Rosvall2009/MappingFlow/Codes.lean#L39), [`tendsto_length_describe`](Rosvall2009/MappingFlow/LongWalk.lean#L129) | the two-level description of a walk can be decoded, and its length per step tends to the mean codeword length, weighted by the rates of use |
+| Section 2 | [`describe_injective`](Rosvall2009/MappingFlow/Codes.lean#L39), [`tendsto_length_describe`](Rosvall2009/MappingFlow/LongWalk.lean#L129) | the two-level description of a walk can be decoded, and for an irreducible walk its length per step tends almost surely to the mean codeword length, weighted by the rates of use |
 | Fig. 1 | [`figure1`](Rosvall2009/MappingFlow/SampleCodes.lean#L28) | the walk of the figure takes `314` bits with one codebook and `243` bits with the four modules |
 | Fig. 2 | [`figure2_four_modules`](Rosvall2009/MappingFlow/SampleCodes.lean#L128), [`figure2_optimal`](Rosvall2009/MappingFlow/SampleOptimal.lean#L206) | the four modules take `3.09` bits per step, and no partition with any prefix-free codebooks takes less |
 | Section 3 | [`mapEquation_le_bitsPerStep`](Rosvall2009/MapEquation/LowerBound.lean#L88), [`exists_bitsPerStep_le`](Rosvall2009/MapEquation/LowerBound.lean#L104) | the map equation is a lower bound on the mean length of binary prefix-free two-level codes with one codeword per symbol; some such codebooks incur at most one extra bit per emitted codeword on average |
